@@ -1,5 +1,6 @@
-__TOC__
 Advice and tips for theme creators.
+
+__TOC__
 
 == Identify your plugin CSS ==
 
