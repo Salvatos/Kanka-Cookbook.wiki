@@ -1,0 +1,2 @@
+* [Kanka Mapping Aid](http://brewnity.ca/kanka-mapping-aid): A web page with instructions to create map polygons in an external program and easily import them into Kanka so you don't have to guess the coordinates.
+* [Tag the Untagged](https://tag-the-untagged.netlify.app/): An API-based utility that adds a specified tag to all of your untagged entities so you can track them down more easily.
