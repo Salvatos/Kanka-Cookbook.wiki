@@ -45,7 +45,8 @@ This gives us the flexibility to precisely target any combination of types and f
 /* Any list widget on the last row: */
 #campaign-dashboard > .content > .row:nth-last-child(2) .widget-recent,
 #campaign-dashboard > .content > .row:nth-last-child(2) .widget-unmentioned {}
-/* (the last `div.row` in `.content` holds the Dashboard Setup button, hence we aim for the second-to-last row) */
+/* (the last `div.row` in `.content` holds the Dashboard Setup button,
+    hence we aim for the second-to-last row) */
 
 /* A specific widget’ once we have determined its ID: */
 #dashboard-widget-1 {}
