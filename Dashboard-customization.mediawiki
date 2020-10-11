@@ -1,0 +1,92 @@
+The Campaign Dashboard (identified as <code>div#campaign-dashboard.content-wrapper</code>) consists of two distinct areas: the campaign presentation at the top (<code>div.campaign</code>) and the widgets (zero or more <code>div.row</code>, as necessary). There is also a final row at the bottom to hold the Dashboard Setup button.
+
+__TOC__
+
+= Presentation =
+
+The top section of the page (<code>div#campaign-dashboard > section.content > div.campaign > div.content</code>) contains the campaign title and image (in <code>div.title</code>), and an introduction text (in <code>div.preview</code>) that is set in the campaign’s settings under the '''Dashboard''' tab. This text is followed by a "Find out more" link (in <code>div.more</code>) that leads to the campaign settings and entry text. Administrators also see a few buttons underneath that lead to specific settings (in a <code>div.row</code>).
+
+Even on non-boosted campaigns, a header image can be set as a backdrop to this entire area. If set, <code>div.campaign</code> gains the <code>.cover-background</code> class, which means you can not only control the background’s display, but also style any child element of <code>div.campaign</code> based on the presence or absence of a cover image. For example, you could increase the padding to show more of the image, or control the opacity of <code>div.content</code>’s background color.
+
+= Widgets =
+
+Widgets come in a variety of types and sizes, each with a dedicated class that allows us to create specific rules based on both their content and their dimensions. Additionally, each widget has a unique ID, so you can design a very precise layout and give any single widget a distinct look.
+
+== Layout ==
+
+Before we dive into the various widget types, it’s important to know how the dashboard is laid out. Widgets are placed on rows (<code>div#campaign-dashboard > section.content > div.row</code>) that can contain from 1 to 4 widgets. Their positions can be set in the Dashboard Setup page. To accommodate for the various possible widths, each row is broken down into up to 12 virtual columns, and widgets occupy a certain number of columns based on their defined width. For example, a 100%-width widget occupies all 12 columns via the class <code>div.col-md-12</code>, while a 50%-width widget occupies 6 columns via <code>div.col-md-6</code>. Therefore, you can target all widgets of a given format with a rule such as <code>.col-md-12 > .widget {}</code>.
+
+The following table shows each available widget size by name, percentage and class.
+
+<table><tbody><tr><th>Format name</th><td>Tiny</td><td>Small</td><td>Half</td><td>Wide</td><td>Full</td></tr><tr><th>Format percentage</th><td>25%</td><td>33%</td><td>50%</td><td>66%</td><td>100%</td></tr><tr><th>Column class</th><td>col-md-3</td><td>col-md-4</td><td>col-md-6</td><td>col-md-8</td><td>col-md-12</td></tr></tbody></table>
+
+It’s worth noting that those classes are ultimately used to determine the percentage of available width used (e.g. <code>.col-md-12 { width: 100%; }</code>). You can therefore easily change the relative width of those classes. For example, targeting a specific row with a simple <code>#campaign-dashboard > .content > .row:nth-of-type(2) > .col-md-12 { width: 50%; }</code> would allow you to place a single widget on the first row (by selecting the Full format) without actually letting it occupy the entire width of the content area.
+
+== Widget types ==
+
+All widgets have the <code>div.widget</code> class and an additional class based on their type. This div contains another div that specifies the widget’s ID (in the form <code>dashboard-widget-[id]</code>) as well as the <code>.panel</code> class and more specific widget subtypes.
+
+<table><thead><tr><th>Type and subtype</th><th>Widget classes</th><th>&gt;</th><th>Panel classes</th></tr></thead><tbody><tr><td><strong>Entity preview</strong></td><td>div.widget.widget-preview</td><td>&gt;</td><td>div.panel.panel-default.widget-preview</td></tr><tr><td><strong>Random entity preview</strong></td><td>div.widget.widget-random</td><td>&gt;</td><td>div.panel.panel-default.widget-preview</td></tr><tr><td><strong>Map (entity preview)</strong></td><td>div.widget.widget-preview</td><td>&gt;</td><td>div.panel.panel-default.widget-preview.widget-map</td></tr><tr><td><strong>Calendar</strong></td><td>div.widget.widget-calendar</td><td>&gt;</td><td>div.panel.panel-default</td></tr><tr><td><strong>Recently modified entities</strong></td><td>div.widget.widget-recent</td><td>&gt;</td><td>div.panel.panel-default</td></tr><tr><td><strong>Unmentioned entities</strong></td><td>div.widget.widget-unmentioned</td><td>&gt;</td><td>div.panel.panel-default</td></tr></tbody></table>
+
+This gives us the flexibility to precisely target any combination of types and formats, but also specific rows and widgets:
+
+```css
+/* Full-width entity previews, excluding maps: */
+.col-md-12 > .widget-preview > .widget-preview:not(.widget-map) {}
+
+/* Calendars that are at least 50% width: */
+.col-md-12 > .widget-calendar,
+.col-md-8 > .widget-calendar,
+.col-md-6 > .widget-calendar {}
+
+/* All widgets on the first row: */
+.campaign + .row > div > .widget {}
+
+/* Any list widget on the last row: */
+#campaign-dashboard > .content > .row:nth-last-child(2) .widget-recent,
+#campaign-dashboard > .content > .row:nth-last-child(2) .widget-unmentioned {}
+/* (the last `div.row` in `.content` holds the Dashboard Setup button, hence we aim for the second-to-last row) */
+
+/* A specific widget’ once we have determined its ID: */
+#dashboard-widget-1 {}
+```
+
+== Widget structure ==
+
+Every widget except map previews uses a similar content structure: <code>div.col-md-x (according to size) > div.widget > div.panel > div.panel-heading + div.panel-body</code>. The heading and body are structured according to a few different models which are detailed below. Those models are named only for convenience; they are not designated as such in Kanka.
+
+=== Simple heading ===
+
+The simplest heading is used on list widgets such as Unmentioned entities and Recently modified entities, as well as entity previews in their most basic form. It simply consists of an <code>h3.panel-title</code> and, on entity previews, a link to the entity and an optional icon for private entities and dead characters in an <code>i.pull-right</code> that is right-floated.
+
+=== Image heading ===
+
+On entity previews that are set to use the entity’s image or header image (and where such image exists), the top structure is slightly different: <code>div.panel-heading.panel-heading-entity > h3.panel-title > a</code>. The addition of <code>.panel-heading-entity</code> is accompanied by the background image in an inline style declaration and applies additional formatting to the heading’s child elements (most notably padding on the title anchor).
+
+=== No heading ===
+
+On map entity previews, <code>div.panel-title</code> is completely absent, so workarounds are required for users wanting to add a title to those widgets.
+
+=== Entity preview body (default) ===
+
+On standard entity previews, <code>.panel-body</code>’s first child div has a specific ID as well as a pair of classes that indicate its expanded/collapsed state: <code>div#widget-preview-body-(id).pinned-entity.preview</code>. When expanded, those classes change to <code>.pinned-entity.full</code>, which removes the <code>max-height</code> from <code>.panel-body</code>. This div contains all of the entity’s content, and is followed by an anchor that toggles the preview’s expansion and collapse: <code>a#widget-preview-switch-(id).preview-switch</code>.
+
+=== Entity preview body (short) ===
+
+On entities that are short enough to need less than 200px height, <code>.panel-body</code>’s first child keeps its ID but has no class: <code>div#widget-preview-body-(id)</code>. The <code>.preview-switch</code> toggle gains the class <code>.hidden</code> which removes it from the layout (<code>display: none;</code>).
+
+=== Entity preview body (full) ===
+
+When an entity preview is set to display its full content by default, <code>.panel-body</code> has no child div nor toggle and contains only the entity’s content.
+
+=== List body (Recently modified and Unmentioned) ===
+
+These list widgets contain up to ten rows (<code>div.flex</code>), each containing <code>a.entity-image</code> for the entity image, <code>a.name</code> for the entity name and <code>div.blame</code> for the name of the last editor and the timestamp. Additionally, a link in <code>div.text-center > a.widget-recent-more</code> loads the next set of results, where applicable. Once activated, this div remains present in the DOM but the anchor is removed. The div becomes empty and therefore has an effective height of 0, which should be kept in mind if you modify it. A new div is created for each new link, until no more results can be loaded, so multiple empty divs can be present after every ten rows and potentially used as an anchor point for paging-related styling.
+
+=== Calendar body ===
+
+For calendars, <code>.panel-body</code> consists of three parts. <code>div#widget-date-(id).current-date</code> is a fairly simple div that shows the current in-campaign date surrounded by <code>i.widget-calendar-switch</code> buttons that navigate forward or backward in time. <code>div#widget-loading-(id).text-center.hidden</code> holds a simple spinning animation during date changes while the new set of events is loaded in. The final <code>div.row</code> holds a slightly more complex layout with two columns that hold unordered lists of previous and upcoming events (<code>div.col-md-12 col-lg-6 > ul.list-unstyled</code> and <code>div.col-md-6 col-lg-12 > ul.list-unstyled</code> respectively).
+
+=== Map preview body ===
+
+Map previews are too complex to be explored in detail here, but <code>.panel-body</code> contains a single <code>div#mapx</code> (where x is the map ID, with no separation) with several classes: <code>map map-dashboard leaflet-container leaflet-touch leaflet-fade-anim leaflet-grab leaflet-touch-drag leaflet-touch-zoom</code>, as well as some important inline styles: <code>width: 100%; height: 100%; position: relative; outline: currentcolor none medium;</code>. This means that resizing is best done directly on this element by referencing it by ID.
