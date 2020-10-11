@@ -16,7 +16,7 @@ Of course, it’s always helpful to include additional comments as you see fit t
 
 == Choose your id’s and classes carefully ==
 
-At the time of writing, the Marketplace is a recent addition to Kanka and overlap isn’t much of a concern, but keep in mind that users can have any number of plugins installed and you can’t foretell what other plugin creators will add to the mix. To avoid conflicting rules and unintended shared names, you should endeavor to use unique names that will stand the test of time. A fairly sure-fire way to achieve this is to include your username or an abbreviation of your plugin’s name in your classes and id’s; for example, `div.bobs-handwritten-quotes` is far safer than `div.quote`.
+At the time of writing, the Marketplace is a recent addition to Kanka and overlap isn’t much of a concern, but keep in mind that users can have any number of plugins installed and you can’t foretell what other plugin creators will add to the mix. To avoid conflicting rules and unintended shared names, you should endeavor to use unique names that will stand the test of time. A fairly sure-fire way to achieve this is to include your username or an abbreviation of your plugin’s name in your classes and id’s; for example, <code>div.bobs-handwritten-quotes</code> is far safer than <code>div.quote</code>.
 
 == @import rules ==
 
