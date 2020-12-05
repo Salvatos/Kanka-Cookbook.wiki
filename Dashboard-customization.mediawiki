@@ -116,9 +116,10 @@ Once your blocks and content are in place, you can set about defining what conte
 
 ```css
 /* Hide all excerpt sections by default to simplify other declarations */
+/* But make sure to leave the main content on for the default dashboard*/
 .dashboard-77 #excerpt0,
-.dashboard-77 #excerpt1,
-.dashboard-77 #excerpt2,
+#excerpt1,
+#excerpt2,
 .dashboard-77 .campaign .title,
 .dashboard-77 .campaign .more,
 .dashboard-77 .campaign .row {
