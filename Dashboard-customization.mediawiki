@@ -116,7 +116,7 @@ Once your blocks and content are in place, you can set about defining what conte
 
 ```css
 /* Hide all excerpt sections by default to simplify other declarations */
-#excerpt0, #excerpt1, #excerpt2, .campaign .title, .campaign .more, .campaign .row {
+.dashboard-77 #excerpt0, .dashboard-77 #excerpt1, .dashboard-77 #excerpt2, .dashboard-77 .campaign .title, .dashboard-77 .campaign .more, .dashboard-77 .campaign .row {
 	display: none;
 }
 /* Display the first excerpt section and the standard header content on the main header */
