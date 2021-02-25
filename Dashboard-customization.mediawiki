@@ -1,18 +1,12 @@
-The Campaign Dashboard (identified as <code>div#campaign-dashboard.content-wrapper</code>) consists of two distinct areas: the campaign presentation at the top (<code>div.campaign</code>) and the widgets (zero or more <code>div.row</code>, as necessary). There is also a final row at the bottom to hold the Dashboard Setup button.
+The Campaign Dashboard (identified as <code>div#campaign-dashboard.content-wrapper</code>) consists of two distinct areas: the campaign header at the top (<code>div.campaign-header</code>) and the content area (<code>section.content</code>), the latter containing the notification box where applicable (<code>div.box</code>) and the dashboard widgets (in zero or more <code>div.row</code>, as necessary). There is also a final row at the bottom that holds the Dashboard Settings button.
 
 __TOC__
 
-= Presentation =
+= Campaign Header =
 
-The top section of the page (<code>div#campaign-dashboard > section.content > div.campaign > div.content</code>) contains the campaign title and image (in <code>div.title</code>), and an introduction text (in <code>div.preview</code>) that is set in the campaign’s settings under the '''Dashboard''' tab. This text is followed by a "Find out more" link (in <code>div.more</code>) that leads to the campaign settings and entry text. Administrators also see a few buttons underneath that lead to specific settings (in a <code>div.row</code>).
+The top section of the page (<code>div#campaign-dashboard > div.campaign-header > div.campaign-header-content > div.campaign-content</code>) contains the campaign title (in <code>div.campaign-head > a.campaign-title</code>), and an introduction text (in <code>div.preview</code>) that is set in the campaign’s settings under the '''Dashboard''' tab. Users with sufficient access rights also see a dropdown button in the top right that leads to other dashboards and various options.
 
-Even on non-boosted campaigns, a header image can be set as a backdrop to this entire area. If set, <code>div.campaign</code> gains the <code>.cover-background</code> class, which means you can not only control the background’s display, but also style any child element of <code>div.campaign</code> based on the presence or absence of a cover image. For example, you could increase the padding to show more of the image, or control the opacity of <code>div.content</code>’s background color.
-
-== Custom dashboards ==
-
-As of Kanka 0.48, you can create additional dashboards that can be targeted via a class on the body tag, <code>.dashboard-(id)</code>. Note that the default dashboard is not identified by a class as of 0.49, so you have to resort to something like <code>body:not(.dashboard-12):not(.dashboard-13) #campaign-dashboard {}</code> to target it while excluding your custom dashboards.
-
-On custom dashboards, the Campaign Header is optional and can be moved further down the page, and even added multiple times. This means that an enterprising user could use CSS to create customized image blocks ([[Dashboard-customization#using-multiple-campaign-headers-as-widgets|see example below]]).
+Even on non-boosted campaigns, a header image can be set as a backdrop to this entire area. If set, <code>div.campaign-header</code> gains the <code>.campaign-imaged-header</code> class, which means you can not only control the background’s display, but also style any child element of <code>div.campaign-header</code> based on the presence or absence of a cover image. For example, you could control the padding of <code>div.preview</code> based on the presence or absence of an image with <code>.campaign-imaged-header .preview {}</code> and <code>.campaign-header:not(.campaign-imaged-header) .preview {}</code> respectively.
 
 = Widgets =
 
@@ -20,13 +14,13 @@ Widgets come in a variety of types and sizes, each with a dedicated class that a
 
 == Layout ==
 
-Before we dive into the various widget types, it’s important to know how the dashboard is laid out. Widgets are placed on rows (<code>div#campaign-dashboard > section.content > div.row</code>) that can contain from 1 to 4 widgets. Their positions can be set in the Dashboard Setup page. To accommodate for the various possible widths, each row is broken down into up to 12 virtual columns, and widgets occupy a certain number of columns based on their defined width. For example, a 100%-width widget occupies all 12 columns via the class <code>div.col-md-12</code>, while a 50%-width widget occupies 6 columns via <code>div.col-md-6</code>. Therefore, you can target all widgets of a given format with a rule such as <code>.col-md-12 > .widget {}</code>.
+Before we dive into the various widget types, it’s important to know how the dashboard is laid out. Widgets are placed on rows (<code>div#campaign-dashboard > section.content > div.row</code>) that can contain from 1 to 4 widgets. Their positions can be set in the Dashboard Settings page. To accommodate for the various possible widths, each row is broken down into up to 12 virtual columns, and widgets occupy a certain number of columns based on their defined width. For example, a 100%-width widget occupies all 12 columns via the class <code>div.col-md-12</code>, while a 50%-width widget occupies 6 columns via <code>div.col-md-6</code>. Therefore, you can target all widgets of a given format with a rule such as <code>.col-md-12 > .widget {}</code>.
 
 The following table shows each available widget size by name, percentage and class.
 
 <table><tbody><tr><th>Format name</th><td>Tiny</td><td>Small</td><td>Half</td><td>Wide</td><td>Full</td></tr><tr><th>Format percentage</th><td>25%</td><td>33%</td><td>50%</td><td>66%</td><td>100%</td></tr><tr><th>Column class</th><td>col-md-3</td><td>col-md-4</td><td>col-md-6</td><td>col-md-8</td><td>col-md-12</td></tr></tbody></table>
 
-It’s worth noting that those classes are ultimately used to determine the percentage of available width used (e.g. <code>.col-md-12 { width: 100%; }</code>). You can therefore easily change the relative width of those classes. For example, targeting a specific row with a simple <code>#campaign-dashboard > .content > .row:nth-of-type(2) > .col-md-12 { width: 50%; }</code> would allow you to place a single widget on the first row (by selecting the Full format) without actually letting it occupy the entire width of the content area.
+It’s worth noting that those classes are ultimately used to determine the percentage of available width used (e.g. <code>.col-md-12 { width: 100%; }</code>). You can therefore easily change the relative width of those classes. For example, targeting a specific row with a simple <code>#campaign-dashboard > .content > .row:nth-of-type(2) > .col-md-12 { width: 50%; }</code> would allow you to place a single widget on that row (by selecting the Full format) without actually letting it occupy the entire width of the content area.
 
 == Widget types ==
 
@@ -46,15 +40,15 @@ This gives us the flexibility to precisely target any combination of types and f
 .col-md-6 > .widget-calendar {}
 
 /* All widgets on the first row: */
-.campaign + .row > div > .widget {}
+#campaign-dashboard > .content > .row:nth-of-type(1) > .widget {}
 
 /* Any list widget on the last row: */
 #campaign-dashboard > .content > .row:nth-last-child(2) .widget-recent,
 #campaign-dashboard > .content > .row:nth-last-child(2) .widget-unmentioned {}
-/* (the last `div.row` in `.content` holds the Dashboard Setup button,
+/* (the last `div.row` in `.content` holds the Dashboard Settings button,
     hence we aim for the second-to-last row) */
 
-/* A specific widget’ once we have determined its ID: */
+/* A specific widget, once we have determined its ID: */
 #dashboard-widget-1 {}
 ```
 
@@ -101,46 +95,37 @@ Map previews are too complex to be explored in detail here, but <code>.panel-bod
 === Header ===
 Headers are simply an h3 heading in a div: <code><div class="widget widget-header"><h3 class="widget-header-text text-center" id="dashboard-widget-(id)">Text</h3></div></code>. This allows some formatting control over the heading’s text, which is very plain by default. It’s worth noting that header width can be set just like other widgets, so you can get creative with side-by-side blocks.
 
-== Using multiple Campaign Headers as widgets ==
-As mentioned earlier, custom dashboards allow multiple Campaign Headers anywhere in the page. Their width is always 100%, though this can be adjusted in CSS with something like <code>section.content > .row:nth-child(2) > .col-md-12 { width: 50%; }</code>.
+= Custom dashboards =
 
-While identical campaign presentations are unlikely to be useful to most, we can make creative use of this possibility to insert more customized content in those blocks, following a few (admittedly convoluted) steps.
+As of Kanka 0.48, you can create additional dashboards that can be targeted via a class on the body tag, <code>.dashboard-(id)</code>. Note that the default dashboard is not identified by a class as of v1.3.0, so you have to resort to something like <code>body:not([class*="dashboard-"]) #campaign-dashboard {}</code> to target it while excluding your custom dashboards, or <code>body:not(.dashboard-2):not(.dashboard-3) #campaign-dashboard {}</code> to exclude specific ones.
 
-First, edit your campaign Excerpt in the campaign editor and enclose the content you want to display in your actual Campaign Header in a unique div (for example <code><div id="excerpt0">content</div></code>). This will let you control where your presentation should be displayed or hidden.
+On custom dashboards, the Campaign Header is optional and can be styled in a specific way for each dashboard ([[Dashboard-customization#displaying-a-unique-campaign-header-on-custom-dashboards|see example below]]).
 
-Next, add additional content to your Excerpt in a different div, also giving it a unique id or class. You can repeat this process multiple times to have several different "campaign headers".
+== Displaying a unique Campaign Header on custom dashboards ==
+As mentioned earlier, custom dashboards let you choose whether or not to display the Campaign Header. Repeating the Campaign Header there may seem a little boring or unnecessary, but since custom dashboards have a unique id, we can use it creatively to insert more customized content in this special, full-width section, following a few (admittedly convoluted) steps.
 
-Once your excerpts are ready, add your additional "campaign headers" to the dashboard. You will need to know which row they appear on, as they don’t get unique ids that we could target in CSS. So your main campaign header would be in <code>section.content > .row:nth-child(1)</code>, and you may have a custom one in <code>section.content > .row:nth-child(5)</code> after several rows of widgets.
+First, edit your campaign Excerpt in the campaign editor ('''Dashboard''' tab) and enclose the content you want to display in your actual Campaign Header in a unique div (for example <code><div id="excerpt0">content</div></code>). This will let you control whether your main presentation should be displayed on each dashboard.
 
-Once your blocks and content are in place, you can set about defining what content is displayed in each block and how. The example below uses three excerpt divs in successive rows:
+Next, add additional content to your Excerpt in a different div, also giving it a unique id. You can repeat this process multiple times to have several variants — up to one per dashboard.
+
+Once your excerpts are ready, add the "Campaign Header" widget to each dashboard and make note of each dashboard’s id in the address bar (which should end in <code>?dashboard=<id></code>).
+
+Once your excerpts and dashboards are mapped out, all you need to do is hide every excerpt by default, then make each one visible on the corresponding dashboard:
 
 ```css
-/* Hide all excerpt sections by default to simplify other declarations */
-/* But make sure to leave the main content on for the default dashboard*/
-.dashboard-77 #excerpt0,
-#excerpt1,
+/* Hide all variant excerpts everywhere by default for simplicity */
+/* But only hide the main excerpt on custom dashboards where it’s not needed */
+.dashboard-2 #excerpt0,
+.dashboard-3 #excerpt0,
 #excerpt2,
-.dashboard-77 .campaign .title,
-.dashboard-77 .campaign .more,
-.dashboard-77 .campaign .row {
+#excerpt3 {
 	display: none;
 }
-/* Display the first excerpt section and the standard header content on the main header */
-.dashboard-77 section.content > .row:nth-child(1) .campaign .title,
-.dashboard-77 section.content > .row:nth-child(1) .campaign .more,
-.dashboard-77 section.content > .row:nth-child(1) .campaign .row,
-.dashboard-77 section.content > .row:nth-child(1) .campaign #excerpt0 {
-	display: unset;
-}
-/* Display specific excerpt sections on targeted rows */
-.dashboard-77 section.content > .row:nth-child(2) .campaign #excerpt1 {
-	display: unset;
-}
-.dashboard-77 section.content > .row:nth-child(3) .campaign #excerpt2 {
+/* Set visibility on alternate excerpts */
+.dashboard-2 #excerpt2,
+.dashboard-3 #excerpt3 {
 	display: unset;
 }
 ```
 
-From there, you can customize the appearance of each block further by changing the background image source, adjusting the block’s width, etc.
-
-Note that the Header widget also added in v.0.48 may represent a simpler way to achieve a similar look with a short string of plain text, or no text – but conversely, this trick could be used to create a full-width header that contains advanced formatting such as links.
+Beyond these variant excerpts, you can of course also customize the appearance of each Campaign Header by targeting <code>.campaign-header</code>, <code>.campaign-content</code>, etc. as appropriate to change the background image source, display a different title or none, etc.
