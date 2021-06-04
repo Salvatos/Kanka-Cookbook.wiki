@@ -34,7 +34,8 @@ It is often desirable to use custom fonts in campaign CSS and themes, and the on
 body { ... }
 ```
 |
-```css/* Any number of comments */
+```css
+/* Any number of comments */
 @import url('...');
 body { ... }
 ```
