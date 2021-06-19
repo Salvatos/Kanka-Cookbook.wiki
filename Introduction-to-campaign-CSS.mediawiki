@@ -56,6 +56,9 @@ Sidebar state: When the sidebar is closed, the class '''sidebar-collapse''' is a
 
 User privileges: A class exists on the element <code>aside.main-sidebar</code> that indicates whether the user has editing rights to the campaign: '''main-sidebar-member''' or '''main-sidebar-public'''. This allows you to determine whether the quick creator button is being displayed, but also to hide sidebar elements from public viewers (for example, quick links that are only useful to your players).  
 
+= Other useful classes and IDs =
+* '''.entity-content''' is used in all places that displays the entry or entity note content of an entity, such as: the entity’s landing page, entity preview widgets on the dashboard, map Explore sidebars, timeline eras and elements, etc. It is very useful for consistently styling basic elements such as paragraphs and lists in user-generated content across all of Kanka without affecting the UI.
+
 = Using custom fonts =
 
 A popular way to customize campaigns is to use different fonts than the Kanka defaults. To do so, you first need to import them using CSS [https://www.w3schools.com/csSref/pr_import_rule.asp @import rules] to request them from services such as [https://fonts.google.com/ Google Fonts]. Once you’ve selected your fonts, you can go to the Embed tab, select "@import" and copy the code between the <nowiki><style></nowiki> tags – for example: <code>@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@100&display=swap');</code>
