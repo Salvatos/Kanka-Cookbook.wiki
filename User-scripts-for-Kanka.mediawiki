@@ -1,0 +1,23 @@
+The links that follow will take you to various [https://www.tampermonkey.net Tampermonkey] scripts designed specifically for Kanka. These scripts may also be compatible with other browser extensions that manage user scripts, but are not tested across the board.
+
+__TOC__
+
+= Scripts =
+== Automatic table of contents ==
+Automatically adds a Table of Contents block under the Pins sidebar of any entity on Kanka. Keep in mind that this runs exclusively in the client and makes no change to your Kanka campaign, nor is it visible on any browser or device other than the ones you install this script on. You can however customize its appearance using campaign CSS.
+
+[https://greasyfork.org/en/scripts/429442-kanka-automatic-table-of-contents View script and screenshots]
+
+==  Summernote code view save fix ==
+Fixes the Summernote bug where saving from Code View discards any changes made since last viewing the visual editor. You will no longer need to switch back and forth before saving!
+
+[https://greasyfork.org/en/scripts/429789-kanka-summernote-code-view-save-fix View script and screenshots]
+
+==  Summernote Marketplace theme HTML inserter ==
+Adds a dropdown button to Summernote’s toolbar that can be used to insert HTML snippets from various Marketplace themes with a simple click. No need to memorize or look up the code, nor to type it all in or copy-paste it into the editor. Just the select the plugin (and variant, if applicable) and edit its snippet as needed. This is compatible with both the visual and code editors.
+
+[https://greasyfork.org/en/scripts/429931-kanka-summernote-marketplace-theme-html-inserter View script and screenshots]
+
+= Ideas and work in progress =
+* Currently testing and refining an alternate entity header that (in my opinion) makes better use of space and standardizes how some elements are displayed (breadcrumbs, tags, buttons). This includes moving entity images back to the top of the entity sidebar.
+* The JSON Export option could be used to fetch limited additional data from an entity and display it on its front page (and/or display front page content in its subpages). It could even be used to get the full entity image URL and display it instead of a cropped version.
