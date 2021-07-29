@@ -8,6 +8,11 @@ Automatically adds a Table of Contents block under the Pins sidebar of any entit
 
 [https://greasyfork.org/en/scripts/429442-kanka-automatic-table-of-contents View script and screenshots]
 
+== Kanka HTML Beautifier for Summernote ==
+This simple script processes the HTML code of your Kanka entries every time you switch to Summernote's code view in order to add line breaks and indentation and make the code more legible.
+
+[https://greasyfork.org/en/scripts/430043-kanka-html-beautifier-for-summernote View script and screenshots]
+
 ==  Summernote code view save fix ==
 Fixes the Summernote bug where saving from Code View discards any changes made since last viewing the visual editor. You will no longer need to switch back and forth before saving!
 
