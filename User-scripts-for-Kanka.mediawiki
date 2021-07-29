@@ -25,5 +25,5 @@ Adds a dropdown button to Summernote’s toolbar that can be used to insert HTML
 
 = Ideas and work in progress =
 * Currently testing and refining an alternate entity header that (in my opinion) makes better use of space and standardizes how some elements are displayed (breadcrumbs, tags, buttons). This includes moving entity images back to the top of the entity sidebar.
-* I'd like to either extend the Plugin HTML Inserter or make a separate script that adds classes to existing elements rather than inject elements, for plugins such as Handwritten Journal and Context-Aware Classes.
+* Working on extending the Plugin HTML Inserter to add classes to existing elements rather than inject new elements, for plugins such as Handwritten Journal and Context-Aware Classes.
 * The JSON Export option could be used to fetch limited additional data from an entity and display it on its front page (and/or display front page content in its subpages). It could even be used to get the full entity image URL and display it instead of a cropped version.
