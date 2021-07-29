@@ -19,7 +19,7 @@ Fixes the Summernote bug where saving from Code View discards any changes made s
 [https://greasyfork.org/en/scripts/429789-kanka-summernote-code-view-save-fix View script and screenshots]
 
 ==  Marketplace Plugin HTML Inserter for Summernote ==
-Adds a dropdown button to Summernote’s toolbar that can be used to insert HTML snippets from various Marketplace themes with a simple click. No need to memorize or look up the code, nor to type it all in or copy-paste it into the editor. Just the select the plugin (and variant, if applicable) and edit its snippet as needed. This is compatible with both the visual and code editors.
+Adds a dropdown button to Summernote’s toolbar that can be used to insert HTML snippets from various Marketplace themes with a simple click. No need to memorize or look up the code, nor to type it all in or copy-paste it into the editor. Just select the plugin (and variant, if applicable) and edit its snippet as needed. This is compatible with both the visual and code editors.
 
 [https://greasyfork.org/en/scripts/429931-kanka-marketplace-plugin-html-inserter-for-summernote View script and screenshots]
 
