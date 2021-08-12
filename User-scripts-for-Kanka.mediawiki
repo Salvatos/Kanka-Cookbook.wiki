@@ -18,6 +18,11 @@ Fixes the Summernote bug where saving from Code View discards any changes made s
 
 [https://greasyfork.org/en/scripts/429789-kanka-summernote-code-view-save-fix View script and screenshots]
 
+== Summernote Code View to the Top ==
+A simple script that sets the cursor position to the start of the input field rather than the end when switching to Code View in the Summernote editor, which is more consistent with what happens when you switch back to the visual editor.
+
+[https://greasyfork.org/en/scripts/430685-kanka-summernote-code-view-to-the-top View script]
+
 ==  Marketplace Plugin HTML Inserter for Summernote ==
 Adds buttons to the Summernote editor toolbar that can be used to insert HTML elements or classes required by various Marketplace themes with a simple click. You will no longer need to memorize or look up the code, nor to type it all in or copy-paste it into the editor. Just select the plugin (and variant, if applicable) to insert the appropriate code, and customize it further if needed. Most features are compatible with both the visual and code editors.
 
