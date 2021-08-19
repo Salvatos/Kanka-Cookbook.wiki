@@ -1,14 +1,14 @@
 Campaign CSS is a set of CSS rules ([https://en.wikipedia.org/wiki/CSS Wikipedia]) that allows you to customize the appearance of your campaign for every visitor. If you have no idea what CSS itself is, we recommend familiarizing yourself with it first, since this guide is more about how to use CSS ''on Kanka'', and not about teaching CSS itself. The [https://www.w3schools.com/Css/ W3C tutorial] can be a good place to start.
 
-To edit your campaign's CSS, go to your Dashboard and click '''Find out more''' to access your campaign's main page. There, click the '''Edit Campaign''' button and go to the '''Boosted''' tab. All CSS rules should be added to the '''CSS''' text box.
+To edit your campaign's CSS, click the Campaign or World links in the main sidebar to access your campaign's main page. There, click the '''Edit Campaign''' button and go to the '''Boosted''' tab. All CSS rules should be added to the '''CSS''' text box.
 
 = CSS priority =
 
-One thing to keep in mind is that in CSS, when conflicting rules are found, there are two ways the browser chooses which one to apply. The most important one is specificity: the more specific a rule, the more importance it is given. [This W3C page](https://www.w3schools.com/css/css_specificity.asp) explains it simply while detailing the "weights" of various types of declaration. This prioritization is especially important when you attempt to style elements whose appearance is already set explicitly by Kanka's code. If Kanka has a built-in rule for <code>p {}</code>, you will need a rule that is at least equally specific to override it (for example, <code>body p {}</code>).
+One thing to keep in mind is that in CSS, when conflicting rules are found, there are two ways the browser chooses which one to apply. The most important one is specificity: the more specific a rule, the more importance it is given. [https://www.w3schools.com/css/css_specificity.asp This W3C page] explains it simply while detailing the "weights" of various types of declaration. This prioritization is especially important when you attempt to style elements whose appearance is already set explicitly by Kanka's code. If Kanka has a built-in rule for <code>p {}</code>, you will need a rule that is at least equally specific to override it (for example, <code>p {}</code> or <code>body p {}</code>).
 
 The second way CSS rules are prioritized is by order of appearance: if two rules are equally specific, the browser will apply the last one it finds, assuming that it is meant to override an earlier declaration. If you have a CSS file that looks like <code>p { color: black; } p { color: red; }</code>, your paragraph’s text will be red. We need to be aware of this because Kanka uses multiple stylesheets that it loads in a specific order, starting with some default framework styling, then adding Kanka-specific styles on top, then overriding some of that with the active theme and customizations, and finally some more specific stylesheets that shouldn’t be overridden by anything. When it comes to customizing your campaign, the cascading order you need to keep in mind is as follows:
 
-# Kanka’s generic stylesheets
+# Kanka’s generic stylesheets (from frameworks, libraries and Kanka itself)
 # Content-specific stylesheets (such as dashboard.css for the Dashboard or the Leaflet stylesheet for the maps module)
 # The active theme’s stylesheet, if other than Default
 # '''campaign_plugin.styles for Marketplace themes'''
@@ -40,24 +40,38 @@ Kanka probably uses hundreds of CSS classes, so we won’t go over all of them h
 
 == Entity classes ==
 
-Three very useful classes can be present on the <nowiki>body</nowiki> element:
+Three very useful classes can be present on the <code>body</code> element:
 
-Entity type: Indicates the type of entity being viewed, for example '''kanka-entity-journal''' for a Journal.
+'''Entity type:''' Indicates the type of entity being viewed, for example '''kanka-entity-journal''' for a Journal.
 
-Entity custom type: Indicates the type ''assigned'' to an entity, for example '''kanka-type-npc''' on a Character given the "NPC" type. Note that it is all lowercase and spaces are replaced with hyphens.  
+'''Custom type:''' Indicates the type ''assigned'' to an entity, for example '''kanka-type-npc''' on a Character given the "NPC" type. Note that it is all lowercase and spaces are replaced with hyphens.  
 
-Entity id: Indicates the unique id of a specific entity, for example '''kanka-entity-1'''.
+'''Entity id:''' Indicates the unique id of a specific entity, for example '''kanka-entity-1'''.
 
-Those classes allow you to define rules that apply to all entities of a given type, or to customize a unique entity very specifically. The easiest way to ascertain the name of the class you are looking for is to look at the page’s source code in your browser and check the body tag’s classes, but you can also use the '''Copy [] mention''' button to see the entity’s id.
+Those classes allow you to define rules that apply to all entities of a given type, or to customize a unique entity very specifically. The easiest way to ascertain the name of the class you are looking for is to look at the page’s source code in your browser and check the <code>body</code> tag’s classes, but you can also use the '''Copy [] mention''' button to find out the entity’s id.
+
+== Mention attributes ==
+
+Similarly, mention links now include various attributes that can be used to style them based on what they link to. All of them also have the '''entity-mention''' class.
+
+'''data-id:''' Indicates the unique ID of the target entity. Example: <code>data-id="12345"</code>, which could be targeted with <code>.entity-mention[data-id="12345"] {}</code>.
+
+'''data-entity-tags:''' Contains the ID and slug of each tag applied to the mentioned entity. Example: <code>data-entity-tags="id-41414 sandwich-recipes"</code>, which could be targeted with either of:
+* <code>.entity-mention[data-entity-tags~="id-41414"] {}</code> (inclusive word match: this specific tag ID — and '''not''' "id-414141", for instance)
+* <code>.entity-mention[data-entity-tags*="recipes"] {}</code> (partial match: any tag that contains the word "recipes")
+* <code>.entity-mention[data-entity-tags="id-41414 sandwich-recipes"] {}</code> (exact match: this specific tag '''and no other''')
+* etc.
+
+For more details on attribute selector syntax, see [https://developer.mozilla.org/en-US/docs/Web/CSS/Attribute_selectors#syntax MDN].
 
 == Sidebar classes ==
 
-Sidebar state: When the sidebar is closed, the class '''sidebar-collapse''' is applied to the body tag. When it is open, no class is applied (so you can use <code>body:not(.sidebar-collapse) {}</code> to target that state).
+'''Sidebar state:''' When the sidebar is closed, the class '''sidebar-collapse''' is applied to the <code>body</code> tag. When it is open, no class is applied (so you can use <code>body:not(.sidebar-collapse) {}</code> to target that state).
 
-User privileges: A class exists on the element <code>aside.main-sidebar</code> that indicates whether the user has editing rights to the campaign: '''main-sidebar-member''' or '''main-sidebar-public'''. This allows you to determine whether the quick creator button is being displayed, but also to hide sidebar elements from public viewers (for example, quick links that are only useful to your players).  
+'''User privileges:''' A class exists on the element <code>aside.main-sidebar</code> that indicates whether the user is a logged-in member of the campaign: '''main-sidebar-member''' or '''main-sidebar-public'''. This allows you to determine whether the quick creator button is being displayed, but also to hide sidebar elements from public viewers (for example, quick links that are only useful to your players — <code>.main-sidebar-public .sidebar-quick-link-1 { display: none; }</code>) — or alter other interface elements that aren't as useful if someone isn't logged in — <code>.main-sidebar-public ~ .content-wrapper .entity-menu-2 { display: none; }</code>.
 
 = Other useful classes and IDs =
-* '''.entity-content''' is used in all places that displays the entry or entity note content of an entity, such as: the entity’s landing page, entity preview widgets on the dashboard, map Explore sidebars, timeline eras and elements, etc. It is very useful for consistently styling basic elements such as paragraphs and lists in user-generated content across all of Kanka without affecting the UI.
+* '''.entity-content''' is used in all places that display the entry or post content of an entity, such as: the entity’s landing page, entity preview widgets on the dashboard, map Explore sidebars, timeline eras and elements, etc. It is very useful for consistently styling basic elements such as paragraphs and lists in user-generated content across all of Kanka without affecting the UI.
 
 = Using custom fonts =
 
@@ -85,7 +99,7 @@ body { ... }
 ```
 |
 ```css
-@import url('...');
 body { ... }
+@import url('...');
 ```
 |}
