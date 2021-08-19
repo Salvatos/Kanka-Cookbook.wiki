@@ -1,10 +1,10 @@
-Advice and tips for theme creators.
+Advice, tips and suggested best practices for theme creators.
 
 __TOC__
 
 == Identify your plugin CSS ==
 
-A common practice in modular or collaborative coding projects is to encase parts of code within comments to clearly indicate what each section does. Since all Marketplace themes use a common stylesheet, embracing this practice makes it easier for anyone inspecting the *campaign_plugin.styles* sheet of a given campaign to identify the origins of any troublesome rule and find the right creator to contact, or the right plugin to disable. Here is a suggested format for identification:
+A common practice in modular or collaborative coding projects is to encase parts of code within comments to clearly indicate what each section does. Since all Marketplace themes share a common stylesheet, embracing this practice makes it easier for anyone inspecting the <code>campaign_plugin.styles</code> sheet of a given campaign to identify the origins of any troublesome rule and find the right creator to contact, or the right plugin to disable. Here is a suggested format for identification:
 
 ```css
 /* BEGIN <plugin name> by <creator> */
@@ -12,11 +12,13 @@ A common practice in modular or collaborative coding projects is to encase parts
 /* END <plugin name> by <creator> */
 ```
 
+Note that Kanka now inserts its own "begin" comment in the stylesheet, with the plugin name and version number, but no end comment. I prefer to have both so I don't have to find the start of a plugin to know what it is when scrolling towards the top.
+
 Of course, it’s always helpful to include additional comments as you see fit to explain particular sections when your plugin is particularly extensive, or if you have rules whose purpose may not be clear. This helps others troubleshoot any issues that might arise with your plugin in the future, but also helps people using it as a basis for their own work.
 
 == Choose your id’s and classes carefully ==
 
-At the time of writing, the Marketplace is a recent addition to Kanka and overlap isn’t much of a concern, but keep in mind that users can have any number of plugins installed and you can’t foretell what other plugin creators will add to the mix. To avoid conflicting rules and unintended shared names, you should endeavor to use unique names that will stand the test of time. A fairly sure-fire way to achieve this is to include your username or an abbreviation of your plugin’s name in your classes and id’s; for example, <code>div.bobs-handwritten-quotes</code> is far safer than <code>div.quote</code>.
+At the time of writing, the Marketplace is a fairly recent addition to Kanka and overlap isn’t much of a concern, but keep in mind that users can have any number of plugins installed and you can’t foretell what other plugin creators will add to the mix (or what will be introduced into Kanka itself in the future). To avoid conflicting rules and unintended shared names, you should endeavour to use unique names that will stand the test of time. A fairly sure-fire way to achieve this is to include your username or an abbreviation of your plugin’s name in your classes and id’s; for example, <code>div.bobs-handwritten-quotes</code> is far safer than <code>div.quote</code>.
 
 == @import rules ==
 
@@ -41,9 +43,9 @@ body { ... }
 ```
 |
 ```css
-@import url('...');
 body { ... }
+@import url('...');
 ```
 |}
 
-This creates a problem for Marketplace themes because even if you take care to place @import rules at the top of your theme, all themes use a single stylesheet (campaign_plugin.styles). Therefore, if your theme is not the first added to that stylesheet, your @import declarations will be invalid and users will not see your intended fonts. As of Kanka v0.45, the only workaround is to ask users, in your theme description, to manually add any necessary @import rules at the top of their campaign CSS.
+This creates a problem for Marketplace themes because even if you take care to place @import rules at the top of ''your'' theme, all themes use a single stylesheet (<code>campaign_plugin.styles</code>). Therefore, if your theme is not the first added to that stylesheet, your @import declarations will be invalid and users will not see your intended fonts. As of Kanka v1.14, the only workaround is to ask users, in your theme description, to manually add any necessary @import rules at the top of their campaign CSS.
