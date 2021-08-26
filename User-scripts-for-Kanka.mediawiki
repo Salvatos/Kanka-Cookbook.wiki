@@ -8,6 +8,11 @@ Automatically adds a Table of Contents block under the Pins sidebar of any entit
 
 [https://greasyfork.org/en/scripts/429442-kanka-automatic-table-of-contents View script and screenshots]
 
+== Campaign CSS Splitter ==
+This script introduces multiple changes to the Boosted tab of the Edit Campaign form in Kanka. The cornerstone feature is that you can click a button to split your CSS into multiple form fields. Those fields are collapsed by default to help you quickly find the section you need, they can be renamed and reordered easily and they provide syntax highlighting using a customizable theme.
+
+[https://greasyfork.org/en/scripts/431419-campaign-css-splitter View script and screenshots]
+
 == Kanka HTML Beautifier for Summernote ==
 This simple script processes the HTML code of your Kanka entries every time you switch to Summernote's code view in order to add line breaks and indentation and make the code more legible.
 
