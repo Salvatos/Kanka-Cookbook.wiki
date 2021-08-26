@@ -18,6 +18,11 @@ This simple script processes the HTML code of your Kanka entries every time you 
 
 [https://greasyfork.org/en/scripts/430043-kanka-html-beautifier-for-summernote View script and screenshots]
 
+==  Marketplace Toolbar for Summernote ==
+Adds buttons to the Summernote editor toolbar that can be used to insert HTML elements or classes required by various Marketplace themes with a simple click. You will no longer need to memorize or look up the code, nor to type it all in or copy-paste it into the editor. Just select the plugin (and variant, if applicable) to insert the appropriate code, and customize it further if needed. Most features are compatible with both the visual and code editors.
+
+[https://greasyfork.org/en/scripts/430213-kanka-marketplace-toolbar-for-summernote Newer version (screenshots pending)]
+
 ==  Summernote code view save fix ==
 Fixes the Summernote bug where saving from Code View discards any changes made since last viewing the visual editor. You will no longer need to switch back and forth before saving!
 
@@ -28,12 +33,6 @@ A simple script that sets the cursor position to the start of the input field ra
 
 [https://greasyfork.org/en/scripts/430685-kanka-summernote-code-view-to-the-top View script]
 
-==  Marketplace Plugin HTML Inserter for Summernote ==
-Adds buttons to the Summernote editor toolbar that can be used to insert HTML elements or classes required by various Marketplace themes with a simple click. You will no longer need to memorize or look up the code, nor to type it all in or copy-paste it into the editor. Just select the plugin (and variant, if applicable) to insert the appropriate code, and customize it further if needed. Most features are compatible with both the visual and code editors.
-
-[https://greasyfork.org/en/scripts/429931-kanka-marketplace-plugin-html-inserter-for-summernote View script and screenshots]
-
-[https://greasyfork.org/en/scripts/430213-kanka-marketplace-toolbar-for-summernote Newer version (screenshots pending)]
 
 = Ideas and work in progress =
 * Currently testing and refining an alternate entity header that (in my opinion) makes better use of space and standardizes how some elements are displayed (breadcrumbs, tags, buttons). This includes moving entity images back to the top of the entity sidebar.
