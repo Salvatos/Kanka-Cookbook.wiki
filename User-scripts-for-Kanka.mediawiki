@@ -13,7 +13,7 @@ This script introduces multiple changes to the Boosted tab of the Edit Campaign 
 
 [https://greasyfork.org/en/scripts/431419-campaign-css-splitter View script and screenshots]
 
-== Kanka HTML Beautifier for Summernote ==
+== HTML Beautifier for Summernote ==
 This simple script processes the HTML code of your Kanka entries every time you switch to Summernote's code view in order to add line breaks and indentation and make the code more legible.
 
 [https://greasyfork.org/en/scripts/430043-kanka-html-beautifier-for-summernote View script and screenshots]
