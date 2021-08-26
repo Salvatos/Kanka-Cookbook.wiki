@@ -3,7 +3,7 @@ The links that follow will take you to various [https://www.tampermonkey.net Tam
 __TOC__
 
 = Scripts =
-== Automatic table of contents ==
+== Automatic Table of Contents ==
 Automatically adds a Table of Contents block under the Pins sidebar of any entity on Kanka. Keep in mind that this runs exclusively in the client and makes no change to your Kanka campaign, nor is it visible on any browser or device other than the ones you install this script on. You can however customize its appearance using campaign CSS.
 
 [https://greasyfork.org/en/scripts/429442-kanka-automatic-table-of-contents View script and screenshots]
