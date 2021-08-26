@@ -21,7 +21,7 @@ This simple script processes the HTML code of your Kanka entries every time you 
 ==  Marketplace Toolbar for Summernote ==
 Adds buttons to the Summernote editor toolbar that can be used to insert HTML elements or classes required by various Marketplace themes with a simple click. You will no longer need to memorize or look up the code, nor to type it all in or copy-paste it into the editor. Just select the plugin (and variant, if applicable) to insert the appropriate code, and customize it further if needed. Most features are compatible with both the visual and code editors.
 
-[https://greasyfork.org/en/scripts/430213-kanka-marketplace-toolbar-for-summernote Newer version (screenshots pending)]
+[https://greasyfork.org/en/scripts/430213-kanka-marketplace-toolbar-for-summernote View script and screenshots]
 
 ==  Summernote code view save fix ==
 Fixes the Summernote bug where saving from Code View discards any changes made since last viewing the visual editor. You will no longer need to switch back and forth before saving!
