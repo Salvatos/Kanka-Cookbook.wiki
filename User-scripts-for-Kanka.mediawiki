@@ -23,11 +23,6 @@ Adds buttons to the Summernote editor toolbar that can be used to insert HTML el
 
 [https://greasyfork.org/en/scripts/430213-kanka-marketplace-toolbar-for-summernote View script and screenshots]
 
-==  Summernote code view save fix ==
-Fixes the Summernote bug where saving from Code View discards any changes made since last viewing the visual editor. You will no longer need to switch back and forth before saving!
-
-[https://greasyfork.org/en/scripts/429789-kanka-summernote-code-view-save-fix View script and screenshots]
-
 == Summernote Code View to the Top ==
 A simple script that sets the cursor position to the start of the input field rather than the end when switching to Code View in the Summernote editor, which is more consistent with what happens when you switch back to the visual editor.
 
@@ -37,3 +32,14 @@ A simple script that sets the cursor position to the start of the input field ra
 = Ideas and work in progress =
 * Currently testing and refining an alternate entity header that (in my opinion) makes better use of space and standardizes how some elements are displayed (breadcrumbs, tags, buttons). This includes moving entity images back to the top of the entity sidebar.
 * The JSON Export option could be used to fetch limited additional data from an entity and display it on its front page (and/or display front page content in its subpages). It could even be used to get the full entity image URL and display it instead of a cropped version.
+
+= Retired scripts =
+== HTML Inserter for Summernote ==
+An earlier iteration of the Marketplace Toolbar that only inserted predefined code snippets.
+
+[https://greasyfork.org/en/scripts/429931-kanka-marketplace-plugin-html-inserter-for-summernote View script and screenshots]
+
+== Summernote code view save fix ==
+Fixes the Summernote bug where saving from Code View discards any changes made since last viewing the visual editor. Implemented into Kanka itself in v.1.14!
+
+[https://greasyfork.org/en/scripts/429789-kanka-summernote-code-view-save-fix View script and screenshots]
