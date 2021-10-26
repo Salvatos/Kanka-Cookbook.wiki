@@ -34,6 +34,15 @@ As is common practice, Kanka applies different CSS rules based on the user’s s
 
 One thing that can lead to unexpected behavior is that Kanka also uses JavaScript to alter elements based on screen size or user interactions, so you may need to inspect elements in various states to find out how exactly they can change dynamically and account for those changes. One example is the '''sidebar-collapse''' class, detailed below (''[[Introduction-to-campaign-CSS#sidebar-classes|Sidebar classes]]'').
 
+= Custom properties =
+Kanka proposes a few core themes (Base, Dark and Midnight Blue) out of the box. Boosted campaigns can force one of these themes for all visitors, but you can also let Kanka use whichever theme a user has selected in their profile (or Base by default for logged out visitors). If you go for the latter option, it may be tricky to set certain colors in your campaign CSS, since they might not suit the active theme. The solution? [https://developer.mozilla.org/en-US/docs/Web/CSS/Using_CSS_custom_properties CSS custom properties].
+
+Those properties are like variables set by each Kanka theme and which you can refer to in your campaign CSS instead of imposing a preset value. For example, the official Dark theme sets <code>--theme-main-text: #A4A4A4;</code>. If you want to explicitly set the text color of a given element that doesn’t normally use that value, you can use <code>color: var(--theme-main-text);</code> and it will pick up the active theme’s main text color.
+
+Similarly, your campaign CSS can ''override'' these custom properties’ values, which is more suited to campaigns that force a specific theme (whether official or from the Marketplace). You might do so globally at the <code>:root</code> level — <code>:root { --theme-main-text: darkblue; }</code> — or, for example, in entities of a specific type — such as <code>body.kanka-entity-character { --theme-main-text: darkblue; }</code> for use in multiple parts of your theme, but not elsewhere. This allows you to change only the variable’s value and affect every element that refers to it, instead of identifying and targeting all such elements individually.
+
+To get the most up-to-date list of such variables, I suggest switching to the Dark theme on your campaign and inspecting the ''dark.css'' stylesheet. Remember that you can add <code>?_theme=dark</code> to any Kanka URL to view the current page in a different theme without changing your user or campaign preferences!
+
 = Variable classes =
 
 Kanka probably uses hundreds of CSS classes, so we won’t go over all of them here, but there are a few important ones that you should be aware of in general. The following are classes that change depending on the content you are viewing, or the state of certain elements on the page, and can help you style things conditionally.  
