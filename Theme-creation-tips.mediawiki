@@ -49,3 +49,12 @@ body { ... }
 |}
 
 This creates a problem for Marketplace themes because even if you take care to place @import rules at the top of ''your'' theme, all themes use a single stylesheet (<code>campaign_plugin.styles</code>). Therefore, if your theme is not the first added to that stylesheet, your @import declarations will be invalid and users will not see your intended fonts. As of Kanka v1.14, the only workaround is to ask users, in your theme description, to manually add any necessary @import rules at the top of their campaign CSS.
+
+== Adapt to each campaign’s or user’s base theme ==
+Since 1.17, the <code><body></code> tag contains a <code>data-theme</code> attribute that can be referenced in your selectors to make some assumptions about the end user’s overall color scheme. For example, you might want to use a darker background image on Dark and Midnight.
+
+This version also introduced a set of [https://developer.mozilla.org/en-US/docs/Web/CSS/Using_CSS_custom_properties CSS custom properties] that you can use directly in your themes to integrate seamlessly into the user’s base theme and any other campaign CSS or active Marketplace theme. For example, the official Dark theme sets <code>--theme-main-text: #A4A4A4;</code>. If you need to explicitly set text color for an element of your theme, instead of picking one and hoping it works on as many themes as possible, you can use <code>color: var(--theme-main-text);</code> and it will pick up the active theme’s main text color.
+
+To get the most up-to-date list of such variables, I suggest switching to the Dark theme on your campaign and inspecting the ''dark.css'' stylesheet. Remember that you can add <code>?_theme=dark</code> to any Kanka URL to view the current page in a different theme without changing your user or campaign preferences!
+
+It may be worth pointing out that your theme can also ''override'' these custom properties’ values. You might do so globally at the <code>:root</code> level if your theme is a complete reskin, or locally on a specific element such as <code>#special-div em</code> or <code>blockquote.my-own-quote-theme</code> for use in multiple parts of your theme, but not elsewhere.
