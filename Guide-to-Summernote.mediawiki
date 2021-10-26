@@ -4,7 +4,7 @@ __TOC__
 
 = Bugs =
 
-* If you save your entry while in Code View, your changes made there will not be saved. You need to return to WYSIWYG View for the changes to be saved.
+* When typing @ mentions, some users can’t escape the mention block (e.g. by pressing Space or Escape or moving back and forth with the arrow keys). The fastest workaround is to use the End key to move the cursor to the end of the line, which Summernote considers to be outside the mention. Another option is to press Enter to type on a new line, then delete the line break.
 
 = Quirks =
 
