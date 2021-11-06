@@ -4,12 +4,12 @@ __TOC__
 
 = Scripts =
 == Automatic Table of Contents ==
-Automatically adds a Table of Contents block under the Pins sidebar of any entity on Kanka. Keep in mind that this runs exclusively in the client and makes no change to your Kanka campaign, nor is it visible on any browser or device other than the ones you install this script on. You can however customize its appearance using campaign CSS.
+Automatically adds a Table of Contents block under the Pins sidebar of any entity on Kanka, with clickable links to each heading and optional "back to top" links. It integrates seamlessly with any official theme and can be customized further using campaign CSS.
 
 [https://greasyfork.org/en/scripts/429442-kanka-automatic-table-of-contents View script and screenshots]
 
 == Campaign CSS Splitter ==
-This script introduces multiple changes to the Boosted tab of the Edit Campaign form in Kanka. The cornerstone feature is that you can click a button to split your CSS into multiple form fields. Those fields are collapsed by default to help you quickly find the section you need, they can be renamed and reordered easily and they provide syntax highlighting using a customizable theme.
+This script introduces multiple changes to the Theming editor in Kanka. The cornerstone feature is that you can click a button to split your CSS into multiple form fields. Those fields are collapsed by default to help you quickly find the section you need, they can be renamed and reordered easily and they provide syntax highlighting using a customizable theme.
 
 [https://greasyfork.org/en/scripts/431419-campaign-css-splitter View script and screenshots]
 
@@ -17,6 +17,11 @@ This script introduces multiple changes to the Boosted tab of the Edit Campaign 
 This simple script processes the HTML code of your Kanka entries every time you switch to Summernote's code view in order to add line breaks and indentation and make the code more legible.
 
 [https://greasyfork.org/en/scripts/430043-kanka-html-beautifier-for-summernote View script and screenshots]
+
+== Jump to Post ==
+A nifty little script that adds an unobtrusive dropdown menu next to the Collapse All and Expand All post controls in entity headers, allowing you to quickly scroll down to the selected post (with optional "back to top" links).
+
+[https://greasyfork.org/en/scripts/435085-kanka-jump-to-post View script and screenshots]
 
 ==  Marketplace Toolbar for Summernote ==
 Adds buttons to the Summernote editor toolbar that can be used to insert HTML elements or classes required by various Marketplace themes with a simple click. You will no longer need to memorize or look up the code, nor to type it all in or copy-paste it into the editor. Just select the plugin (and variant, if applicable) to insert the appropriate code, and customize it further if needed. Most features are compatible with both the visual and code editors.
@@ -30,7 +35,7 @@ A simple script that sets the cursor position to the start of the input field ra
 
 
 = Ideas and work in progress =
-* Currently testing and refining an alternate entity header that (in my opinion) makes better use of space and standardizes how some elements are displayed (breadcrumbs, tags, buttons). This includes moving entity images back to the top of the entity sidebar.
+* Currently testing and refining an alternate entity header that (in my opinion) makes better use of space and standardizes how some elements are displayed (breadcrumbs, tags, buttons). This includes moving entity images back to the top of the entity sidebar, ensuring that the header adapts to any title length and any number of tags, and changing the way breadcrumbs, tags, location, type, etc. are presented.
 * The JSON Export option could be used to fetch limited additional data from an entity and display it on its front page (and/or display front page content in its subpages). It could even be used to get the full entity image URL and display it instead of a cropped version.
 
 = Retired scripts =
