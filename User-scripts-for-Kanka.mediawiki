@@ -16,7 +16,12 @@ This script introduces multiple changes to the Theming editor in Kanka. The corn
 == Custom Keyboard Shortcuts for Summernote ==
 A customizable script to help you replace the key bindings for Summernote’s keyboard shortcuts.
 
-[https://greasyfork.org/en/scripts/436784-kanka-custom-keyboard-shortcuts-for-summernote View script and screenshots]
+[https://greasyfork.org/en/scripts/436784-kanka-custom-keyboard-shortcuts-for-summernote View script]
+
+== Custom Spectrum Palette ==
+Modifies Spectrum color pickers to offer the user’s selection of preset colors instead of the handful of defaults, and makes it possible to enter values directly in the field under the color picker. This applies to forms such as Events, Relations and Map Markers.
+
+[https://greasyfork.org/en/scripts/436818-custom-spectrum-palette View script and screenshots]
 
 == HTML Beautifier for Summernote ==
 This simple script processes the HTML code of your Kanka entries every time you switch to Summernote's code view in order to add line breaks and indentation and make the code more legible.
