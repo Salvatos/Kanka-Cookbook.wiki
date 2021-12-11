@@ -1,6 +1,19 @@
-This page contains comprehensive instructions and examples for my [https://marketplace.kanka.io/manage/plugins/b4a7e94a-f826-4cb7-9544-2defbeb91a28 Extraordinary Tooltips] (bad link) plugin. This information is hosted here since the Marketplace can’t easily show code examples.
+This page contains comprehensive instructions and examples for my [https://marketplace.kanka.io/manage/plugins/b4a7e94a-f826-4cb7-9544-2defbeb91a28 Extraordinary Tooltips] (bad link) plugin. This information is hosted here since the Marketplace can’t easily show code examples, which will be many.
+
+= The Basics =
+Let’s start with a slightly more detailed overview of what this plugin does and how. The core principle it relies upon is called ''[https://en.wikipedia.org/wiki/Transclusion transclusion]'': taking one part of a document and showing it inside another, so that 1) the same content can be shown in multiple places without creating copies and 2) all copies are automatically updated when the source file changes. This concept is frequently used on wiki platforms, for example for infoboxes and navigation boxes that need to be identical in every page they appear.
+
+Kanka does not support or plan to support this level of transclusion, but does have the ability to show content external to the current entity in a couple of ways:
+* Attribute mentions can show attribute values from the current entity, but also from any other entity.
+* Attribute themselves can include other attribute values, including but not limited to simple maths for numerical values.
+* Entity mentions are not limited to showing the title of the entity they link to. The <code>field:</code> parameter can display various information about the target entity, such as type, location and, crucially, the entire content of its Entry (but not posts).
+
+The fact that both multiline attributes and entity entries can hold large amounts of HTML content and be transcluded into any other attribute, entry or post opens up a lot of potential for reusing content. This plugin goes a step farther and focuses on creating beautiful, content-complete tooltips to replace (where wanted) the standard Kanka tooltips that contain only an excerpt of an entry, stripped of all HTML and styling. It’s worth noting that while the tooltip’s ''content'' relies on entity or attribute mentions, the word/element that ''triggers'' the tooltip’s display doesn’t have to be a mention or to point to the entry being referenced; it can be a simple word, an image, etc.
 
 === Comparison of transclusion methods ===
+As discussed above, there are two sources of content that can be used for transclusion with this plugin: an attribute or an entity’s entry. Both have some limitations regarding the HTML they can contain or the way it’s displayed, which means you might use both for different types of content. Their differences are summarized in the table below.
+
+There is also a third approach, which is to combine multiple sources in order to end up with all desired content in the tooltip. This significantly increases complexity and runs a higher risk of being patched out of Kanka, so most of the guide will focus on using a single source.
 
 {|
 |-
@@ -10,24 +23,24 @@ This page contains comprehensive instructions and examples for my [https://marke
 ! Combined (nightmare mode)
 |-
 ! Entity mention and attribute mention parsing
-| No - they will appear as raw code
+| No, the raw mention code is displayed instead.
 | Yes
-| Yes, if they reside in attributes
+| Yes, if they reside in attributes.
 |-
 ! Full HTML support (subject to Kanka’s whitelist)
 | Yes
 | No - tables, detail/summary (spoilers), iframes and links are stripped from attributes.
-| Yes, if the elements disabled in attributes reside in entries
+| Yes, if the elements disabled in attributes reside in entries.
 |-
 !rowspan="2"| Amount of markup required
-| An empty link must be added at the top of the entry being transcluded to break off the standard mention, and advanced mention syntax must be used to add the field:entry parameter.
-| Minimal for transclusion itself - a few HTML tags to call to the attribute by ID - though on the flipside, attribute fields don’t have a visual editor so you will likely want to paste your content from elsewhere.
-| Transclusion code is the same, but managing attributes that transclude entries and vice-versa and where everything fits together can quickly become maddening. Best reserved to content that will never change once set up.
+|colspan="3"| Two HTML tags and a mention tag are needed to create the tooltip. Trigger words in paragraphs (as opposed to occupying their own line) require more manipulation to force the paragraph to accept large amounts of content. The code editor must be used either way. Use of my [https://greasyfork.org/en/scripts/430213-kanka-marketplace-toolbar-for-summernote Marketplace Toolbar for Summernote] userscript is highly recommended to quickly insert the required markup for each type of transclusion.
 |-
-|colspan="3"| Trigger words in paragraphs (versus on a dedicated line) require more manipulation; the code editor must be used either way. Use of my [https://greasyfork.org/en/scripts/430213-kanka-marketplace-toolbar-for-summernote Marketplace Toolbar for Summernote] userscript is highly recommended to quickly insert the required markup for each type of transclusion.
+| An empty link must also be added at the top of the entry being transcluded to break off the standard mention – otherwise the whole of the tooltip would be considered part of a link to the entity.
+| Minimal for transclusion itself, but since attribute fields don’t have a visual editor, you will likely want to generate your transcluded HTML elsewhere, then paste it into the attribute.
+| Transclusion code is the same, but managing attributes that transclude entries and vice-versa and keeping track of how everything fits together is a tall order. Best reserved to very specific content that will never change once set up.
 |-
 ! Ease of styling
-| Advanced mastery of CSS selectors required. The entry’s content sits directly under the tooltip’s container (tooltip > entry), so advanced box styling may require additional custom wrappers.
-| Advanced mastery of CSS selectors required. Attributes have an additional container by default between the tooltip container and the attribute’s content (tooltip > attribute mention > attribute value), so they require different selectors than entity mentions.
-| The added layer of attributes in entries or entries in attribute may required additional CSS rules or more complex selectors.
+| The entry’s content sits directly under the tooltip’s container (tooltip > entry), so advanced box styling may require additional custom wrappers.
+| Attributes have an additional container by default between the tooltip container and the attribute’s content (tooltip > attribute mention > attribute value), which can be convenient but also means both approaches need different CSS selectors.
+| The added layer of attributes in entries or entries in attributes may required additional CSS rules or more complex selectors.
 |}
