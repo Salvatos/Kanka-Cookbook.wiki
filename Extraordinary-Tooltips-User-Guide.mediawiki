@@ -40,7 +40,95 @@ There is also a third approach, which is to combine multiple sources in order to
 | Transclusion code is the same, but managing attributes that transclude entries and vice-versa and keeping track of how everything fits together is a tall order. Best reserved to very specific content that will never change once set up.
 |-
 ! Ease of styling
-| The entry’s content sits directly under the tooltip’s container (tooltip > entry), so advanced box styling may require additional custom wrappers.
-| Attributes have an additional container by default between the tooltip container and the attribute’s content (tooltip > attribute mention > attribute value), which can be convenient but also means both approaches need different CSS selectors.
+| The entry’s content sits directly under the tooltip’s container (tooltip > entry), so advanced box styling may require additional custom wrappers. The target entity’s tags are listed in the mention and can be used to determine the tooltip’s styles instead of manually adding classes to the transclusion code.
+| Attributes have an additional container by default between the tooltip container and the attribute’s content (tooltip > attribute mention > attribute value), which can be convenient but also means both approaches need different CSS selectors. Classes can be added to the transclusion code to create various box types.
 | The added layer of attributes in entries or entries in attributes may required additional CSS rules or more complex selectors.
 |}
+
+= The Code =
+To better understand why this plugin is so complicated, let’s quickly look at the markup for Kanka’s mentions and the challenges they create for us.
+
+Entity mention markup:
+
+```html
+<a href="https://kanka.io..." class="entity-mention" data-entity-tags="tag ids and names..." data-toggle="tooltip-ajax" data-id="1111111" data-url="https://kanka.io.../tooltip" data-original-title="" title="">Entity name...</a>
+```
+
+Attribute mention markup:
+
+```html
+<span class="attribute attribute-mention" title="" data-toggle="tooltip" data-original-title="attribute name...">Attribute value...</span>
+```
+
+Each type of mention has a different type of tooltip toggle – an HTML-less excerpt for entities, and the attribute’s name for attributes – that this plugin hides to avoid having two or more tooltips on-screen at once.
+
+Entity mentions being a link poses a greater challenge: everything within is bundled together as part of that link. Fortunately, we can make use of Web browsers’ validation of HTML structure to circumvent this: an anchor (link) cannot contain another anchor. If that happens in a document, the browser will forcibly close the first before rendering the second (and so on). That is why we need to add an empty anchor at the top of every entry we wish to transclude, like so:
+
+```html
+<a> </a>
+<p>Actual content.</p>
+```
+
+With this, our mention would look more like follows:
+
+```html
+<a href="https://kanka.io..." class="entity-mention" data-entity-tags="tag ids and names..." data-toggle="tooltip-ajax" data-id="1111111" data-url="https://kanka.io.../tooltip" data-original-title="" title=""><a> </a><p>Actual content.</p></a>
+```
+
+Because that’s invalid, the browser will close the mention link without any content in it, rendering it invisible and allowing our entry’s content to display normally. Note that the space between the tags is required, otherwise the Summernote editor will automatically remove the empty anchor. When rendered on the page, the anchor will occupy no space and be invisible regardless, so while inconvenient, this approach is not intrusive and does not require any CSS tricks.
+
+With that out of the way, here is the actual transclusion code for each source. Note that the code differs depending on where you use it: on its own line or as part of an inline or inline-block element like paragraphs and lists.
+
+{|
+! Source*
+! Standalone
+|-
+! Entity
+| 
+```html
+<span class="ExT-trigger">Trigger</span><div class="ExT-mention">[entity:1|field:entry]</div>
+```
+|-
+! Attribute
+| 
+```html
+<span class="ExT-trigger">Trigger</span><div class="ExT-attribute">{attribute:1}</div>
+```
+|- 
+! 
+! Paragraph ''et al.''
+|- 
+! Entity
+| 
+```html
+<p class="ExT-inline">Text</p> <span class="ExT-trigger">Trigger</span> <div class="ExT-mention">[entity:1|field:entry]</div> <p class="ExT-inline">Text</p>
+```
+|-
+! Attribute
+| 
+```html
+<p class="ExT-inline">Text</p> <span class="ExT-trigger">Trigger</span> <div class="ExT-attribute">{attribute:1}</div> <p class="ExT-inline">Text</p>
+```
+|}
+
+<nowiki>*</nowiki>''For combined sources, use the code for the "master" source that holds the rest of your content, e.g. the attribute that refers to entries.''
+
+For standalone entity mentions, as you can see, we need to use advanced mention syntax to specify <code>field:entry</code>. For attributes, we can simply use the attribute’s universal ID (you can quickly get the mention link by clicking an attribute’s name in an entity’s Attributes subpage, as long as it doesn’t have an attribute template, or you can get the mention code by typing an opening bracket in Summernote on the source entity and part of the attribute’s name - e.g. "{attrib" - to invoke a dropdown that will convert it into a universal attribute mention such as {attribute:12345}).
+
+For mentions in paragraphs (and lists, etc.), you may have noticed that the trigger span and the container div are not actually in a paragraph, but lodged between two different paragraphs with the <code>ExT-inline</code> class. This goes back to our previous discussion about browsers validating HTML structure, and here it works ''against'' us: paragraphs are block-level elements (which always start on a new line and take up the full width available) by default, and can only contain [https://developer.mozilla.org/en-US/docs/Web/Guide/HTML/Content_categories#phrasing_content phrasing content]. In simple terms, a paragraph cannot contain another paragraph, nor various other block-level elements – and that’s a problem if we want large amounts of texts, pictures, tables, etc. in our tooltips.
+
+As such, our workaround is to place our trigger and tooltip content between two paragraphs, and to use CSS to make all of these elements inline, i.e. make sure that the trigger follows immediately where the first paragraph ends, and the second paragraph continues immediately after the trigger and content. This is all handled by the plugin and accounts for various situations, so all you need to do is follow the code structure as given, with the necessary classes on each element.
+
+= Triggers =
+In the code samples above (which are the same the Marketplace Toolbar for Summernote suggests), the trigger is just a word in a span element. You can also place an entity mention in that span, for example to let people click through to the source entity your tooltip is from, or the one it relates to. It could also be an image instead of a span, as long as it has the <code>ExT-trigger</code> class and comes immediately between the tooltip’s container. Note however that the icon that is added next to span triggers will not appear next to images (because an image cannot have an <code>::after</code> pseudo-element attached to it). Feel free to experiment placing triggers on various elements!
+
+= Tooltip containers =
+The actual content that will be displayed in your tooltip is help by a div with the <code>ExT-mention</code> or <code>ExT-attribute</code> class. Both essentially work the same, but allow us to style the container differently since the markup of each type of mention differs slightly. Unlike paragraphs, divs can contain virtually any other HTML element, which gives us maximum freedom. This element should not be changed, but you can add other classes (and an ID) to it to design various styles for different types of content.
+
+Note that if you prefer, in the case of entity mentions, you can rely on the source entity’s tags to style the tooltip’s content – but '''''not'''' the container – since those are listed in mention links in the <code>data-entity-tags</code> attribute. Thus, you can make use of an attribute selector to match a tag’s name:
+
+```css
+ExT-mention > a:first-child[data-entity-tags~="item-card"] ~ div {}
+```
+
+However, this may have limited use since your entry’s elements will sit on the same level as the mention and not be contained by it (hence the general sibling ~ combinator in the example above). You could make it so that your entry is contained in one wrapping element, but that is not standard Summernote behaviour and it would likely be simpler to add a class to your tooltips instead.
