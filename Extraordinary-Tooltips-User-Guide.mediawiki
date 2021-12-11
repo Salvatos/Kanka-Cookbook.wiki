@@ -113,22 +113,80 @@ With that out of the way, here is the actual transclusion code for each source. 
 
 <nowiki>*</nowiki>''For combined sources, use the code for the "master" source that holds the rest of your content, e.g. the attribute that refers to entries.''
 
-For standalone entity mentions, as you can see, we need to use advanced mention syntax to specify <code>field:entry</code>. For attributes, we can simply use the attribute’s universal ID (you can quickly get the mention link by clicking an attribute’s name in an entity’s Attributes subpage, as long as it doesn’t have an attribute template, or you can get the mention code by typing an opening bracket in Summernote on the source entity and part of the attribute’s name - e.g. "{attrib" - to invoke a dropdown that will convert it into a universal attribute mention such as {attribute:12345}).
+For standalone entity mentions, as you can see, we need to use advanced mention syntax to specify <code>field:entry</code>. For attributes, we can simply use the attribute’s universal ID (you can quickly get the mention code by clicking an attribute’s name in an entity’s Attributes subpage, as long as it doesn’t have an attribute template, or you can get the mention code by typing an opening bracket in Summernote on the source entity and part of the attribute’s name - e.g. "{attrib" - to invoke a dropdown that will convert it into a universal attribute mention such as <code>{attribute:12345}</code>).
 
-For mentions in paragraphs (and lists, etc.), you may have noticed that the trigger span and the container div are not actually in a paragraph, but lodged between two different paragraphs with the <code>ExT-inline</code> class. This goes back to our previous discussion about browsers validating HTML structure, and here it works ''against'' us: paragraphs are block-level elements (which always start on a new line and take up the full width available) by default, and can only contain [https://developer.mozilla.org/en-US/docs/Web/Guide/HTML/Content_categories#phrasing_content phrasing content]. In simple terms, a paragraph cannot contain another paragraph, nor various other block-level elements – and that’s a problem if we want large amounts of texts, pictures, tables, etc. in our tooltips.
+For mentions in paragraphs (and lists, etc.), you may have noticed that the trigger span and the container div are not actually ''in'' a paragraph, but lodged between two different paragraphs with the <code>ExT-inline</code> class. This goes back to our previous discussion about browsers validating HTML structure, and here it works ''against'' us: paragraphs are block-level elements (which always start on a new line and take up the full width available) by default, and can only contain [https://developer.mozilla.org/en-US/docs/Web/Guide/HTML/Content_categories#phrasing_content phrasing content]. In simple terms, a paragraph cannot contain another paragraph, nor various other block-level elements – and that’s a problem if we want large amounts of text, pictures, tables, etc. in our tooltips.
 
 As such, our workaround is to place our trigger and tooltip content between two paragraphs, and to use CSS to make all of these elements inline, i.e. make sure that the trigger follows immediately where the first paragraph ends, and the second paragraph continues immediately after the trigger and content. This is all handled by the plugin and accounts for various situations, so all you need to do is follow the code structure as given, with the necessary classes on each element.
 
+It’s worth noting that if your tooltip contains only phrasing content (see link above), you can safely use the standalone code inside a single, standard paragraph and avoid some of the hassle.
+
 = Triggers =
-In the code samples above (which are the same the Marketplace Toolbar for Summernote suggests), the trigger is just a word in a span element. You can also place an entity mention in that span, for example to let people click through to the source entity your tooltip is from, or the one it relates to. It could also be an image instead of a span, as long as it has the <code>ExT-trigger</code> class and comes immediately between the tooltip’s container. Note however that the icon that is added next to span triggers will not appear next to images (because an image cannot have an <code>::after</code> pseudo-element attached to it). Feel free to experiment placing triggers on various elements!
+In the code samples above (which are the same the Marketplace Toolbar for Summernote suggests), the trigger is just a word in a span element. You can also place an entity mention in that span, for example to let people click through to the source entity your tooltip is from, or the one it relates to. It could also be an image instead of a span, as long as it has the <code>ExT-trigger</code> class and comes immediately before the tooltip’s container. Note however that the icon that is added next to span triggers will not appear next to images (because an image cannot have an <code>::after</code> pseudo-element attached to it). Feel free to experiment placing triggers on various elements!
 
 = Tooltip containers =
-The actual content that will be displayed in your tooltip is help by a div with the <code>ExT-mention</code> or <code>ExT-attribute</code> class. Both essentially work the same, but allow us to style the container differently since the markup of each type of mention differs slightly. Unlike paragraphs, divs can contain virtually any other HTML element, which gives us maximum freedom. This element should not be changed, but you can add other classes (and an ID) to it to design various styles for different types of content.
+== Structure ==
+The actual content that will be displayed in your tooltip is held in a div with the <code>ExT-mention</code> or <code>ExT-attribute</code> class. Both essentially work the same, but allow us to style the container differently since the markup of each type of mention differs slightly. Unlike paragraphs, divs can contain virtually any other HTML element, which gives us maximum freedom. This element should not be changed, but you can add other classes (and an ID) to it to design various styles for different types of content.
 
-Note that if you prefer, in the case of entity mentions, you can rely on the source entity’s tags to style the tooltip’s content – but '''''not'''' the container – since those are listed in mention links in the <code>data-entity-tags</code> attribute. Thus, you can make use of an attribute selector to match a tag’s name:
+For entity mentions, the container has a single layer structured as follows:
+
+```html
+<div class="ExT-mention">
+  <a class="entity-mention"...></a>
+  <a> </a>
+  <!-- and the rest of the entry... -->
+```
+
+For attribute mentions, the container has a second layer and is structured as follows:
+
+```html
+<div class="ExT-attribute">
+  <span class="attribute attribute-mention"...>
+    <!-- attribute value -->
+  </span>
+```
+
+This extra layer makes it so you can more easily do complex formatting on the outside of your tooltip, for example complex border designs on <code>ExT-attribute</code> and inner padding or scrollbars on <code>attribute-mention</code>. Achieving the same on an entity mention might be a simple matter of adding your own wrapper between <code>ExT-mention</code> and the mention, but depending on your customizations, doing so may throw off some selectors if they relied on direct descendance <code>></code>.
+
+Note that if you prefer, in the case of entity mentions only, you can rely on the source entity’s tags to style the tooltip’s content – but '''''not''''' the container – since those are listed in mention links in the <code>data-entity-tags</code> attribute. Thus, you can make use of an attribute selector to match a tag’s name:
 
 ```css
 ExT-mention > a:first-child[data-entity-tags~="item-card"] ~ div {}
 ```
 
 However, this may have limited use since your entry’s elements will sit on the same level as the mention and not be contained by it (hence the general sibling ~ combinator in the example above). You could make it so that your entry is contained in one wrapping element, but that is not standard Summernote behaviour and it would likely be simpler to add a class to your tooltips instead.
+
+== Display ==
+At this point, a few things should be said about the nature and capabilities of the tooltips as interactive, responsive elements. Normally, this type of feature relies on JavaScript fairly heavily for responding to mouse actions and intelligent positioning. Since Kanka doesn’t allow custom JavaScript, we’re forced to make some safe but inflexible assumptions for positioning and toggling the display of our content:
+
+* The tooltip and its contents are invisible by default, but present in the page source.
+* When the user hovers over the trigger element, a fade in animation brings the tooltip into view. It remains there as long as the pointer remains either on the trigger or inside the tooltip (which allows selecting text and interacting with links or other dynamic elements therein).
+* When the pointer leaves the trigger or the tooltip area, a fade out animation occurs before it is removed completely. This transition is necessary to allow the user to move the pointer from the trigger to the tooltip without the latter immediately disappearing.
+* Since we cannot with CSS alone determine where a trigger appears on screen, we cannot decide the tooltip’s location or orientation relative to the window’s current state. Where JavaScript would allow us to display the tooltip adjacent to its trigger wherever it is and position it so that it doesn’t go off-screen, here we are forced to display it in the center of the screen and limit its dimensions to a proportional amount of the window size. This gives it a less "professional" feel, makes the connection between the trigger and tooltip less obvious and can often lead to the tooltip obscuring the trigger completely.
+* (It bears mentioning that if we had JS had our disposal, we could also fetch content on demand from all sorts of other sources and not worry about what can go in a paragraph.)
+
+= Customization =
+== Examples ==
+<img src="https://kanka-user-assets.s3.eu-central-1.amazonaws.com/campaigns/19153/8e655aad-846b-4fd8-935b-c60cac72303b.png" />
+
+The default appearance of an Extraordinary Tooltip, with basic colors, borders and padding.
+
+<img src="https://kanka-user-assets.s3.eu-central-1.amazonaws.com/campaigns/19153/7a68b02f-c191-45a3-a01b-774a51354793.png" />
+
+A simple box design to embed text and tables – here, an item’s description and stats.
+
+<img src="https://kanka-user-assets.s3.eu-central-1.amazonaws.com/campaigns/19153/3602357f-162f-41cf-94f9-aa7e08a7103e.png" />
+
+A partial recreation of the [https://marketplace.kanka.io/plugins/52cf0401-0bcc-4e0c-b683-f5666695edd8 Dungeon World Playbook] attribute template from the Marketplace. Note that conditional logic is not available without Marketplace attribute templates, so this approach cannot render all types of templates.
+
+<img src="https://kanka-user-assets.s3.eu-central-1.amazonaws.com/campaigns/19153/5dfb3a17-6fd6-4e52-85bd-aeeb02b86fef.png" />
+
+A fully functional, attribute-based NPC sheet for Unity RPG. The header color is based on a checkbox value for the NPC’s "elite" status, as standard for the system. The attribute’s markup contains this segment:
+
+```html
+<div class="titlebar elite{elite}">
+```
+
+Accordingly, the CSS for the sheet expects two possible classes: <code>elite0</code> (unchecked) and <code>elite1</code> (checked). This sort of approach can be used to mimic simple if/else conditions based on checkboxes.
+
+I hope these can inspire to create your own, and even share them on the Marketplace. I’d love to see how far everyone can run with this!
