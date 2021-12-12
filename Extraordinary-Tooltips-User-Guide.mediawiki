@@ -29,22 +29,22 @@ There is also a third approach, which is to combine multiple sources in order to
 |-
 ! Full HTML support (subject to Kanka’s whitelist)
 | Yes
-| No - tables, detail/summary (spoilers), iframes and links are stripped from attributes.
+| No - tables, details/summary (spoilers), iframes and links are stripped from attributes.
 | Yes, if the elements disabled in attributes reside in entries.
 |-
 !rowspan="2"| Amount of markup required
-|colspan="3"| Two HTML tags and a mention tag are needed to create the tooltip. Trigger words in paragraphs (as opposed to occupying their own line) require more manipulation to force the paragraph to accept large amounts of content. The code editor must be used either way. Use of my [https://greasyfork.org/en/scripts/430213-kanka-marketplace-toolbar-for-summernote Marketplace Toolbar for Summernote] userscript is highly recommended to quickly insert the required markup for each type of transclusion.
+|colspan="3"| Two to three HTML tags and a mention tag are needed to create the tooltip. Trigger words in paragraphs (as opposed to occupying their own line) require more manipulation to force the paragraph to accept large amounts of content. The code editor must be used either way. Use of my [https://greasyfork.org/en/scripts/430213-kanka-marketplace-toolbar-for-summernote Marketplace Toolbar for Summernote] userscript is highly recommended to quickly insert the required markup for each type of transclusion.
 |-
 | An empty link must also be added at the top of the entry being transcluded to break off the standard mention – otherwise the whole of the tooltip would be considered part of a link to the entity.
 | Minimal for transclusion itself, but since attribute fields don’t have a visual editor, you will likely want to generate your transcluded HTML elsewhere, then paste it into the attribute. Subsequent edits are less convenient.
 | Transclusion code is the same, but managing attributes that transclude entries and vice-versa and keeping track of how everything fits together is a tall order. Best reserved to very specific content that will never change once set up.
 |-
 !rowspan="2"| Ease of styling
-|colspan="3"| Classes can be added to the transclusion code to create various box types.
+|colspan="3"| Classes can be added to the transclusion code to create various box types. The trigger can also be styled regardless of the source.
 |-
-| The entry’s content sits directly under the tooltip’s container (tooltip > entry), so advanced box styling may require additional custom wrappers. The target entity’s tags are listed in the mention and can be used to determine the tooltip’s styles instead of manually adding classes to the transclusion code.
-| Attributes have an additional container by default between the tooltip container and the attribute’s content (tooltip > attribute mention > attribute value), which can be convenient but also means both approaches need different CSS selectors.
-| The added layer of attributes in entries or entries in attributes may required additional CSS rules or more complex selectors.
+| The target entity’s tags are listed in the mention and can be used to determine the tooltip’s styles instead of manually adding classes to the transclusion code, as will be described later on.
+| Classes must be used for styling. Note that entries and attributes use slightly different markup and classes.
+| The added layering of attributes in entries and entries in attributes may required additional CSS rules or more complex selectors.
 |}
 
 = The Code =
@@ -97,7 +97,11 @@ With that out of the way, here is the actual transclusion code for each source. 
 | 
 ```html
 <span class="ExT-trigger">Trigger</span>
-<div class="ExT-mention">[entity:1|field:entry]</div>
+<div class="ExT-mention">
+  <span class="ExT-wrap">
+    [entity:1|field:entry]
+  </span>
+</div>
 ```
 |-
 ! Attribute
@@ -108,14 +112,18 @@ With that out of the way, here is the actual transclusion code for each source. 
 ```
 |- 
 ! 
-! Paragraph ''et al.''
+! Inside paragraphs ''et al.''
 |- 
 ! Entity
 | 
 ```html
 <p class="ExT-inline">Text</p>
 <span class="ExT-trigger">Trigger</span>
-<div class="ExT-mention">[entity:1|field:entry]</div>
+<div class="ExT-mention">
+  <span class="ExT-wrap">
+    [entity:1|field:entry]
+  </span>
+</div>
 <p class="ExT-inline">Text</p>
 ```
 |-
@@ -129,7 +137,9 @@ With that out of the way, here is the actual transclusion code for each source. 
 ```
 |}
 
-<nowiki>*</nowiki>''For combined sources, use the code for the "master" source that holds the rest of your content, e.g. the attribute that refers to entries. There is currently no support for consecutive mentions of same or mixed types in a single ExT, though that is worth investigating if there is demand. That would let one show a succession of attributes and entries instead of having them transclude one another.''
+<nowiki>*</nowiki>''For combined sources, use the code for the "master" source that holds the rest of your content, e.g. the attribute that refers to entries.''
+
+Note that multiple mentions of the same type can be added to a single ExT, though the output may be broken if all sources aren’t structured and meant to be styled the same way. ''The same approach could be useful to display a succession of concise attributes and entries instead of having them transclude one another into a single mixed source, though there is currently no out-of-the-box support for combining entries and attributes.''
 
 For standalone entity mentions, as you can see, we need to use advanced mention syntax to specify <code>field:entry</code>. For attributes, we can simply use the attribute’s universal ID (you can quickly get the mention code by clicking an attribute’s name in an entity’s Attributes subpage, as long as it doesn’t have an attribute template, or you can get the mention code by typing an opening bracket in Summernote on the source entity and part of the attribute’s name - e.g. "{attrib" - to invoke a dropdown that will convert it into a universal attribute mention such as <code>{attribute:12345}</code>).
 
@@ -144,7 +154,7 @@ In the code samples above (which are the same that the Marketplace Toolbar for S
 
 <img src="https://kanka-user-assets.s3.eu-central-1.amazonaws.com/campaigns/19153/bc728629-6e99-45fa-8f91-ac6b32fa52f3.png" class="float-right" />
 
-The <code>no-icon</code> class can be added to a trigger to disabled the accompanying icon, and the icon can be customized using CSS custom properties:
+The <code>no-icon</code> class can be added to a trigger to disable the accompanying icon, and the icon can be customized using CSS custom properties:
 
 ```css
 :root {
@@ -179,7 +189,7 @@ For attribute mentions, the container is structured as follows:
 </div>
 ```
 
-Note that <code>ExT-wrap</code> is not added here since attribute mentions are already wrapped in a span. This second layer of wrapping on both types of tooltips makes it so you can more easily do complex formatting on the outside of your tooltip, for example complex border designs on <code>ExT-attribute</code> and inner padding or scrollbars on <code>ExT-wrap</code> or <code>attribute-mention</code>.
+Note that <code>ExT-wrap</code> is not added here since attribute mentions are already wrapped in a span. This second layer of wrapping on both types of tooltips makes it so you can more easily do complex formatting on the outside of your tooltip, for example complex border designs on <code>ExT-attribute</code> and inner padding or scrollbars on <code>attribute-mention</code>.
 
 Note that if you prefer, in the case of entity mentions only, you can rely on the source entity’s tags to style the tooltip’s content – but '''''not''''' the <code>ExT-mention</code> container – since those are listed in mention links in the <code>data-entity-tags</code> attribute. Thus, you can make use of an attribute selector to match a tag’s name:
 
@@ -190,13 +200,13 @@ Note that if you prefer, in the case of entity mentions only, you can rely on th
 However, this may have limited use since your entry’s elements will sit on the same level as the mention and not be contained by it (hence the general sibling <code>~</code> combinator in the example above). You could make it so that your entry is contained in one wrapping element, but that is not standard Summernote behaviour and it would likely be simpler to add a class to your tooltips instead.
 
 == Display ==
-At this point, a few things should be said about the nature and capabilities of the tooltips as interactive, responsive elements. Normally, this type of feature relies on JavaScript fairly heavily for responding to mouse actions and intelligent positioning. Since Kanka doesn’t allow custom JavaScript, we’re forced to make some safe but inflexible assumptions for positioning and toggling the display of our content. Where JavaScript would allow us to display the tooltip adjacent to its trigger wherever it is and position it so that it doesn’t go off-screen, and without displacing other content, here we are forced to either display it in the center of the screen "above" the rest of the page (superimposed), or immediately under the trigger element, displacing the rest of the page’s content to make room for the "tooltip".
+At this point, a few things should be said about the nature and capabilities of the tooltips as interactive, responsive elements. Normally, this type of feature relies on JavaScript fairly heavily for responding to mouse actions and intelligent positioning. Since Kanka doesn’t allow custom JavaScript, we’re forced to make some safe but inflexible assumptions for positioning and toggling the display of our content. Where JavaScript would allow us to display the tooltip right next to its trigger wherever it is and to position it so that it doesn’t go off-screen, all without displacing other content, here we are forced to either display it in the middle of the screen "above" the rest of the page (superimposed), or immediately under the trigger element, displacing the rest of the page’s content to make room for the "tooltip".
 
 As such, Extraordinary Tooltips offers two modes you can choose by setting the corresponding class on the container:
 * '''Fixed mode''' – e.g. <code>ExT-mention fixed</code> – places the tooltip in the middle of the screen, superimposed;
 * '''Affixed mode''' – e.g. <code>ExT-attribute affixed</code> – places the tooltip directly under the trigger element.
 
-In affixed mode, the tooltip appears and disappears instantly in response to the pointer’s position. However, it feels less like a tooltip and more like an expandable block of content, similar to spoilers (detail/summary).
+In affixed mode, the tooltip appears and disappears instantly in response to the pointer’s position. However, it feels less like a tooltip and more like an expandable block of content, similar to spoilers (details/summary).
 
 In fixed mode, since there can be some distance between the trigger and the tooltip, the tooltip fades in and out over less than a second. This transition allows the user to move the pointer from the trigger to the tooltip without the latter immediately disappearing, which would prevent interaction with the content. However, this gives it a less "professional" feel, makes the connection between the trigger and tooltip less obvious and can often lead to the tooltip obscuring the trigger completely, which is problematic if your trigger is a link and hovering it makes it unclickable.
 
@@ -211,17 +221,18 @@ The default appearance of an Extraordinary Tooltip, with basic colors, borders a
 
 <img src="https://kanka-user-assets.s3.eu-central-1.amazonaws.com/campaigns/19153/86c951b4-ec13-42c1-a2eb-c4ac25ae29b0.png" />
 
-A simple box design to embed text and tables – here, an item’s description and stats. This affixed example demonstrates how the two wrappers allow us to have a scrollbar on the inside that does not interfere with box borders. It also shows that text can be interacted with without the tooltip closing. Because the trigger here is the only content in its list item, the simpler standalone code is used without any side effects.
+A simple box design to embed text and tables – here, an item’s description and stats are shown in much the same way as they would in a styled details/summary block. This affixed example demonstrates how the two wrappers allow us to have a scrollbar on the inside that does not interfere with box borders. It also shows that text can be interacted with without the tooltip closing. Because the trigger here is the only content in its list item, the simpler standalone code is used without any side effects.
 
 <img src="https://kanka-user-assets.s3.eu-central-1.amazonaws.com/campaigns/19153/bccca6b5-da56-40a7-be68-f04df8230bb6.png" />
 
 Here, two mentions were put in the same tooltip. Because both entries are formatted the same, this yields an acceptable result without any extra markup or CSS. Notice how this large, fixed tooltip almost completely obscures the trigger next to the pointer. One way to alleviate this problem would be to make each ability’s title a mention to itself, so a user could click the tooltip’s title to go to its source – but that requires more entry modification.
 
+=== Attributes ===
+
 <img src="https://kanka-user-assets.s3.eu-central-1.amazonaws.com/campaigns/19153/7f2b8688-dbb4-4384-9f02-e9c92b6242a5.png" />
 
-Here, the trigger is a small icon in running text and the tooltip explains its meaning. This example shows another possible issue with fixed mode, where the tooltip is so far from the trigger that it looks unrelated. This is less jarring with larger content.
+Here, the trigger is a small icon in running text and the tooltip explains its meaning. Attributes work well for such small content, where a whole series can be maintained in the same entity, though entries are easier to refer to on the fly since Summernote offers suggestions as you start typing their entity name. This example shows another possible issue with fixed mode, where the tooltip is so far from the trigger that it looks unrelated. This is less jarring with larger content.
 
-=== Attributes ===
 <img src="https://kanka-user-assets.s3.eu-central-1.amazonaws.com/campaigns/19153/3602357f-162f-41cf-94f9-aa7e08a7103e.png" />
 
 A partial recreation of the [https://marketplace.kanka.io/plugins/52cf0401-0bcc-4e0c-b683-f5666695edd8 Dungeon World Playbook] attribute template from the Marketplace. Note that conditional logic is not available without Marketplace attribute templates, so this approach cannot render all types of templates.
