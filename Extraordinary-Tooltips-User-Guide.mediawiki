@@ -53,13 +53,17 @@ To better understand why this plugin is so complicated, let’s quickly look at 
 Entity mention markup:
 
 ```html
-<a href="https://kanka.io..." class="entity-mention" data-entity-tags="tag ids and names..." data-toggle="tooltip-ajax" data-id="1111111" data-url="https://kanka.io.../tooltip" data-original-title="" title="">Entity name...</a>
+<a ... class="entity-mention" data-entity-tags="tag ids and names..." data-toggle="tooltip-ajax" ...>
+  Entity name
+</a>
 ```
 
 Attribute mention markup:
 
 ```html
-<span class="attribute attribute-mention" title="" data-toggle="tooltip" data-original-title="attribute name...">Attribute value...</span>
+<span class="attribute attribute-mention" ... data-toggle="tooltip" data-original-title="attribute name...">
+  Attribute value
+</span>
 ```
 
 Each type of mention has a different type of tooltip toggle – an HTML-less excerpt for entities, and the attribute’s name for attributes – that this plugin hides to avoid having two or more tooltips on-screen at once.
@@ -74,7 +78,10 @@ Entity mentions being a link poses a greater challenge: everything within is bun
 With this, our mention would look more like follows:
 
 ```html
-<a href="https://kanka.io..." class="entity-mention" data-entity-tags="tag ids and names..." data-toggle="tooltip-ajax" data-id="1111111" data-url="https://kanka.io.../tooltip" data-original-title="" title=""><a> </a><p>Actual content.</p></a>
+<a ... class="entity-mention" data-entity-tags="tag ids and names..." data-toggle="tooltip-ajax" ...>
+  <a> </a>
+  <p>Actual content.</p>
+</a>
 ```
 
 Because that’s invalid, the browser will close the mention link without any content in it, rendering it invisible and allowing our entry’s content to display normally. Note that the space between the tags is required, otherwise the Summernote editor will automatically remove the empty anchor. When rendered on the page, the anchor will occupy no space and be invisible regardless, so while inconvenient, this approach is not intrusive and does not require any CSS tricks.
@@ -89,13 +96,15 @@ With that out of the way, here is the actual transclusion code for each source. 
 ! Entity
 | 
 ```html
-<span class="ExT-trigger">Trigger</span><div class="ExT-mention">[entity:1|field:entry]</div>
+<span class="ExT-trigger">Trigger</span>
+<div class="ExT-mention">[entity:1|field:entry]</div>
 ```
 |-
 ! Attribute
 | 
 ```html
-<span class="ExT-trigger">Trigger</span><div class="ExT-attribute">{attribute:1}</div>
+<span class="ExT-trigger">Trigger</span>
+<div class="ExT-attribute">{attribute:1}</div>
 ```
 |- 
 ! 
@@ -104,17 +113,23 @@ With that out of the way, here is the actual transclusion code for each source. 
 ! Entity
 | 
 ```html
-<p class="ExT-inline">Text</p> <span class="ExT-trigger">Trigger</span> <div class="ExT-mention">[entity:1|field:entry]</div> <p class="ExT-inline">Text</p>
+<p class="ExT-inline">Text</p>
+<span class="ExT-trigger">Trigger</span>
+<div class="ExT-mention">[entity:1|field:entry]</div>
+<p class="ExT-inline">Text</p>
 ```
 |-
 ! Attribute
 | 
 ```html
-<p class="ExT-inline">Text</p> <span class="ExT-trigger">Trigger</span> <div class="ExT-attribute">{attribute:1}</div> <p class="ExT-inline">Text</p>
+<p class="ExT-inline">Text</p>
+<span class="ExT-trigger">Trigger</span>
+<div class="ExT-attribute">{attribute:1}</div>
+<p class="ExT-inline">Text</p>
 ```
 |}
 
-<nowiki>*</nowiki>''For combined sources, use the code for the "master" source that holds the rest of your content, e.g. the attribute that refers to entries. There is currently no support for consecutive mentions of same or mixed types in a single ExT, though that is worth investigating if there is demand.''
+<nowiki>*</nowiki>''For combined sources, use the code for the "master" source that holds the rest of your content, e.g. the attribute that refers to entries. There is currently no support for consecutive mentions of same or mixed types in a single ExT, though that is worth investigating if there is demand. That would let one show a succession of attributes and entries instead of having them transclude one another.''
 
 For standalone entity mentions, as you can see, we need to use advanced mention syntax to specify <code>field:entry</code>. For attributes, we can simply use the attribute’s universal ID (you can quickly get the mention code by clicking an attribute’s name in an entity’s Attributes subpage, as long as it doesn’t have an attribute template, or you can get the mention code by typing an opening bracket in Summernote on the source entity and part of the attribute’s name - e.g. "{attrib" - to invoke a dropdown that will convert it into a universal attribute mention such as <code>{attribute:12345}</code>).
 
@@ -127,25 +142,34 @@ It’s worth noting that if your tooltip contains only phrasing content (see lin
 = Triggers =
 In the code samples above (which are the same that the Marketplace Toolbar for Summernote suggests), the trigger is just a word in a span element. You can also place an entity mention in that span, for example to let people click through to the source entity your tooltip is from, or the one it relates to. It could also be an image instead of a span, as long as it has the <code>ExT-trigger</code> class and comes immediately before the tooltip’s container. Note however that the icon that is added next to span triggers will not appear next to images (because an image cannot have an <code>::after</code> pseudo-element attached to it).
 
-<img src="https://kanka-user-assets.s3.eu-central-1.amazonaws.com/campaigns/19153/bc728629-6e99-45fa-8f91-ac6b32fa52f3.png" />
+<img src="https://kanka-user-assets.s3.eu-central-1.amazonaws.com/campaigns/19153/bc728629-6e99-45fa-8f91-ac6b32fa52f3.png" class="float-right" />
 
-Feel free to experiment placing triggers on various elements!
+The <code>no-icon</code> class can be added to a trigger to disabled the accompanying icon, and the icon can be customized using CSS custom properties:
+
+```css
+:root {
+	--ExT-trigger-icon: " \f00e";
+	--ExT-trigger-icon-font: "FontAwesome";
+}
+```
 
 = Tooltip containers =
 == Structure ==
 The actual content that will be displayed in your tooltip is held in a div with the <code>ExT-mention</code> or <code>ExT-attribute</code> class. Both essentially work the same, but allow us to style the container differently since the markup of each type of mention differs slightly. Unlike paragraphs, divs can contain virtually any other HTML element, which gives us maximum freedom. This element should not be changed, but you can add other classes (and an ID) to it to design various styles for different types of content.
 
-For entity mentions, the container has a single layer structured as follows:
+For entity mentions, the container is structured as follows:
 
 ```html
 <div class="ExT-mention">
-  <a class="entity-mention"...></a>
-  <a> </a> <!-- must be added by you in each entry! -->
-  <!-- and the rest of the entry... -->
+  <span class="ExT-wrap">
+    <a class="entity-mention"...></a>
+    <a> </a> <!-- must be added by you in each entry! -->
+    <!-- and the rest of the entry... -->
+  </span>
 </div>
 ```
 
-For attribute mentions, the container has a second layer and is structured as follows:
+For attribute mentions, the container is structured as follows:
 
 ```html
 <div class="ExT-attribute">
@@ -155,24 +179,28 @@ For attribute mentions, the container has a second layer and is structured as fo
 </div>
 ```
 
-This extra layer makes it so you can more easily do complex formatting on the outside of your tooltip, for example complex border designs on <code>ExT-attribute</code> and inner padding or scrollbars on <code>attribute-mention</code>. Achieving the same on an entity mention might be a simple matter of adding your own wrapper between <code>ExT-mention</code> and the mention, but depending on your customizations, doing so may throw off some selectors if they relied on direct descendance <code>></code>.
+Note that <code>ExT-wrap</code> is not added here since attribute mentions are already wrapped in a span. This second layer of wrapping on both types of tooltips makes it so you can more easily do complex formatting on the outside of your tooltip, for example complex border designs on <code>ExT-attribute</code> and inner padding or scrollbars on <code>ExT-wrap</code> or <code>attribute-mention</code>.
 
 Note that if you prefer, in the case of entity mentions only, you can rely on the source entity’s tags to style the tooltip’s content – but '''''not''''' the <code>ExT-mention</code> container – since those are listed in mention links in the <code>data-entity-tags</code> attribute. Thus, you can make use of an attribute selector to match a tag’s name:
 
 ```css
-.ExT-mention > a:first-child[data-entity-tags~="item-card"] ~ div {}
+.ExT-mention > .ExT-wrap > a:first-child[data-entity-tags~="item-card"] ~ div {}
 ```
 
 However, this may have limited use since your entry’s elements will sit on the same level as the mention and not be contained by it (hence the general sibling <code>~</code> combinator in the example above). You could make it so that your entry is contained in one wrapping element, but that is not standard Summernote behaviour and it would likely be simpler to add a class to your tooltips instead.
 
 == Display ==
-At this point, a few things should be said about the nature and capabilities of the tooltips as interactive, responsive elements. Normally, this type of feature relies on JavaScript fairly heavily for responding to mouse actions and intelligent positioning. Since Kanka doesn’t allow custom JavaScript, we’re forced to make some safe but inflexible assumptions for positioning and toggling the display of our content:
+At this point, a few things should be said about the nature and capabilities of the tooltips as interactive, responsive elements. Normally, this type of feature relies on JavaScript fairly heavily for responding to mouse actions and intelligent positioning. Since Kanka doesn’t allow custom JavaScript, we’re forced to make some safe but inflexible assumptions for positioning and toggling the display of our content. Where JavaScript would allow us to display the tooltip adjacent to its trigger wherever it is and position it so that it doesn’t go off-screen, and without displacing other content, here we are forced to either display it in the center of the screen "above" the rest of the page (superimposed), or immediately under the trigger element, displacing the rest of the page’s content to make room for the "tooltip".
 
-* The tooltip and its contents are invisible by default, but present in the page source.
-* When the user hovers over the trigger element, a fade in animation brings the tooltip into view. It remains there as long as the pointer remains either on the trigger or inside the tooltip (which allows selecting text and interacting with links or other dynamic elements therein).
-* When the pointer leaves the trigger or the tooltip area, a fade out animation occurs before it is removed completely. This transition is necessary to allow the user to move the pointer from the trigger to the tooltip without the latter immediately disappearing.
-* Since we cannot determine a trigger’s exact location on screen at any given time, we cannot decide the tooltip’s location or orientation relative to the window’s current state. Where JavaScript would allow us to display the tooltip adjacent to its trigger wherever it is and position it so that it doesn’t go off-screen, here we are forced to display it in the center of the screen and limit its dimensions to a proportional amount of the window size. This gives it a less "professional" feel, makes the connection between the trigger and tooltip less obvious and can often lead to the tooltip obscuring the trigger completely, which is inconvenient when your trigger is a link and hovering it makes it unclickable.
-* (It bears mentioning that if we had JS had our disposal, we could also fetch content on demand from all sorts of other sources and not worry about what can go in a paragraph.)
+As such, Extraordinary Tooltips offers two modes you can choose by setting the corresponding class on the container:
+* '''Fixed mode''' – e.g. <code>ExT-mention fixed</code> – places the tooltip in the middle of the screen, superimposed;
+* '''Affixed mode''' – e.g. <code>ExT-attribute affixed</code> – places the tooltip directly under the trigger element.
+
+In affixed mode, the tooltip appears and disappears instantly in response to the pointer’s position. However, it feels less like a tooltip and more like an expandable block of content, similar to spoilers (detail/summary).
+
+In fixed mode, since there can be some distance between the trigger and the tooltip, the tooltip fades in and out over less than a second. This transition allows the user to move the pointer from the trigger to the tooltip without the latter immediately disappearing, which would prevent interaction with the content. However, this gives it a less "professional" feel, makes the connection between the trigger and tooltip less obvious and can often lead to the tooltip obscuring the trigger completely, which is problematic if your trigger is a link and hovering it makes it unclickable.
+
+The examples below give a good overview of the appearance and downsides of each mode.
 
 = Customization =
 == Examples ==
@@ -181,9 +209,17 @@ At this point, a few things should be said about the nature and capabilities of 
 
 The default appearance of an Extraordinary Tooltip, with basic colors, borders and padding.
 
-<img src="https://kanka-user-assets.s3.eu-central-1.amazonaws.com/campaigns/19153/7a68b02f-c191-45a3-a01b-774a51354793.png" />
+<img src="https://kanka-user-assets.s3.eu-central-1.amazonaws.com/campaigns/19153/86c951b4-ec13-42c1-a2eb-c4ac25ae29b0.png" />
 
-A simple box design to embed text and tables – here, an item’s description and stats.
+A simple box design to embed text and tables – here, an item’s description and stats. This affixed example demonstrates how the two wrappers allow us to have a scrollbar on the inside that does not interfere with box borders. It also shows that text can be interacted with without the tooltip closing. Because the trigger here is the only content in its list item, the simpler standalone code is used without any side effects.
+
+<img src="https://kanka-user-assets.s3.eu-central-1.amazonaws.com/campaigns/19153/bccca6b5-da56-40a7-be68-f04df8230bb6.png" />
+
+Here, two mentions were put in the same tooltip. Because both entries are formatted the same, this yields an acceptable result without any extra markup or CSS. Notice how this large, fixed tooltip almost completely obscures the trigger next to the pointer. One way to alleviate this problem would be to make each ability’s title a mention to itself, so a user could click the tooltip’s title to go to its source – but that requires more entry modification.
+
+<img src="https://kanka-user-assets.s3.eu-central-1.amazonaws.com/campaigns/19153/7f2b8688-dbb4-4384-9f02-e9c92b6242a5.png" />
+
+Here, the trigger is a small icon in running text and the tooltip explains its meaning. This example shows another possible issue with fixed mode, where the tooltip is so far from the trigger that it looks unrelated. This is less jarring with larger content.
 
 === Attributes ===
 <img src="https://kanka-user-assets.s3.eu-central-1.amazonaws.com/campaigns/19153/3602357f-162f-41cf-94f9-aa7e08a7103e.png" />
