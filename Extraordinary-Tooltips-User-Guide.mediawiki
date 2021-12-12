@@ -149,9 +149,11 @@ As such, our workaround is to place our trigger and tooltip content between two 
 
 It’s worth noting that if your tooltip contains only phrasing content (see link above), you can safely use the standalone code inside a single, standard paragraph and avoid some of the hassle.
 
-My [https://greasyfork.org/en/scripts/430213-kanka-marketplace-toolbar-for-summernote Marketplace Toolbar for Summernote] makes the process of selecting the right markup for each use case a little easier:
+My [https://greasyfork.org/en/scripts/430213-kanka-marketplace-toolbar-for-summernote Marketplace Toolbar for Summernote] makes the process of selecting the right markup for each use case easier and provides a visual example in real time:
 
-<img src="https://kanka-user-assets.s3.eu-central-1.amazonaws.com/campaigns/19153/4e87c0b4-7b29-48e2-8e5c-1f1ac700063e.png" />
+<img src="https://kanka-user-assets.s3.eu-central-1.amazonaws.com/campaigns/19153/4f3c073f-ef6e-43e8-a7da-84f50e234a3c.png" />
+
+This form is accessible via the HTML inserter dropdown by selecting "Extraordinary Tooltips Helper".
 
 = Triggers =
 In the code samples above, the trigger is just a word in a span element. You can also place an entity mention in that span, for example to let people click through to the source entity your tooltip is from, or the one it relates to. It could also be an image instead of a span, as long as it has the <code>ExT-trigger</code> class and comes immediately before the tooltip’s container. Note however that the icon that is added next to span triggers will not appear next to images (because an image cannot have an <code>::after</code> pseudo-element attached to it).
