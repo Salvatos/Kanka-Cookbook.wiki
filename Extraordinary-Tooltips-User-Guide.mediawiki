@@ -97,7 +97,7 @@ With that out of the way, here is the actual transclusion code for each source. 
 | 
 ```html
 <span class="ExT-trigger">Trigger</span>
-<div class="ExT-mention">
+<div class="ExT-wrapper ExT-entry">
   <span class="ExT-wrap">
     [entity:1|field:entry]
   </span>
@@ -108,7 +108,7 @@ With that out of the way, here is the actual transclusion code for each source. 
 | 
 ```html
 <span class="ExT-trigger">Trigger</span>
-<div class="ExT-attribute">{attribute:1}</div>
+<div class="ExT-wrapper ExT-attribute">{attribute:1}</div>
 ```
 |- 
 ! 
@@ -119,7 +119,7 @@ With that out of the way, here is the actual transclusion code for each source. 
 ```html
 <p class="ExT-inline">Text</p>
 <span class="ExT-trigger">Trigger</span>
-<div class="ExT-mention">
+<div class="ExT-wrapper ExT-entry">
   <span class="ExT-wrap">
     [entity:1|field:entry]
   </span>
@@ -132,7 +132,7 @@ With that out of the way, here is the actual transclusion code for each source. 
 ```html
 <p class="ExT-inline">Text</p>
 <span class="ExT-trigger">Trigger</span>
-<div class="ExT-attribute">{attribute:1}</div>
+<div class="ExT-wrapper ExT-attribute">{attribute:1}</div>
 <p class="ExT-inline">Text</p>
 ```
 |}
@@ -171,12 +171,12 @@ The <code>no-icon</code> class can be added to a trigger to disable the accompan
 
 = Tooltip containers =
 == Structure ==
-The actual content that will be displayed in your tooltip is held in a div with the <code>ExT-mention</code> or <code>ExT-attribute</code> class. Both essentially work the same, but allow us to style the container differently since the markup of each type of mention differs slightly. Unlike paragraphs, divs can contain virtually any other HTML element, which gives us maximum freedom. This element should not be changed, but you can add other classes (and an ID) to it to design various styles for different types of content.
+The actual content that will be displayed in your tooltip is held in a div with the <code>ExT-wrapper ExT-entry</code> or <code>ExT-wrapper ExT-attribute</code> classes. Both combinations essentially work the same, but allow us to style the container differently since the markup of each type of mention differs slightly. Unlike paragraphs, divs can contain virtually any other HTML element, which gives us maximum freedom. This element should not be changed, but you can add other classes (and an ID) to it to design various styles for different types of content.
 
 For entity mentions, the container is structured as follows:
 
 ```html
-<div class="ExT-mention">
+<div class="ExT-wrapper ExT-entry">
   <span class="ExT-wrap">
     <a class="entity-mention"...></a>
     <a> </a> <!-- must be added by you in each entry! -->
@@ -188,7 +188,7 @@ For entity mentions, the container is structured as follows:
 For attribute mentions, the container is structured as follows:
 
 ```html
-<div class="ExT-attribute">
+<div class="ExT-wrapper ExT-attribute">
   <span class="attribute attribute-mention"...>
     <!-- attribute value -->
   </span>
@@ -197,10 +197,10 @@ For attribute mentions, the container is structured as follows:
 
 Note that <code>ExT-wrap</code> is not added here since attribute mentions are already wrapped in a span. This second layer of wrapping on both types of tooltips makes it so you can more easily do complex formatting on the outside of your tooltip, for example complex border designs on <code>ExT-attribute</code> and inner padding or scrollbars on <code>attribute-mention</code>.
 
-Note that if you prefer, in the case of entity mentions only, you can rely on the source entity’s tags to style the tooltip’s content – but '''''not''''' the <code>ExT-mention</code> container – since those are listed in mention links in the <code>data-entity-tags</code> attribute. Thus, you can make use of an attribute selector to match a tag’s name:
+Note that if you prefer, in the case of entity mentions only, you can rely on the source entity’s tags to style the tooltip’s content – but '''''not''''' the <code>ExT-entry</code> container – since those are listed in mention links in the <code>data-entity-tags</code> attribute. Thus, you can make use of an attribute selector to match a tag’s name:
 
 ```css
-.ExT-mention > .ExT-wrap > a:first-child[data-entity-tags~="item-card"] ~ div {}
+.ExT-entry > .ExT-wrap > a:first-child[data-entity-tags~="item-card"] ~ div {}
 ```
 
 However, this may have limited use since your entry’s elements will sit on the same level as the mention and not be contained by it (hence the general sibling <code>~</code> combinator in the example above). You could make it so that your entry is contained in one wrapping element, but that is not standard Summernote behaviour and it would likely be simpler to add a class to your tooltips instead.
@@ -209,8 +209,8 @@ However, this may have limited use since your entry’s elements will sit on the
 At this point, a few things should be said about the nature and capabilities of the tooltips as interactive, responsive elements. Normally, this type of feature relies on JavaScript fairly heavily for responding to mouse actions and intelligent positioning. Since Kanka doesn’t allow custom JavaScript, we’re forced to make some safe but inflexible assumptions for positioning and toggling the display of our content. Where JavaScript would allow us to display the tooltip right next to its trigger wherever it is and to position it so that it doesn’t go off-screen, all without displacing other content, here we are forced to either display it in the middle of the screen "above" the rest of the page (superimposed), or immediately under the trigger element, displacing the rest of the page’s content to make room for the "tooltip".
 
 As such, Extraordinary Tooltips offers two modes you can choose by setting the corresponding class on the container:
-* '''Fixed mode''' – e.g. <code>ExT-mention fixed</code> – places the tooltip in the middle of the screen, superimposed;
-* '''Affixed mode''' – e.g. <code>ExT-attribute affixed</code> – places the tooltip directly under the trigger element.
+* '''Fixed mode''' – e.g. <code>ExT-wrapper fixed</code> – places the tooltip in the middle of the screen, superimposed;
+* '''Affixed mode''' – e.g. <code>ExT-wrapper affixed</code> – places the tooltip directly under the trigger element.
 
 In affixed mode, the tooltip appears and disappears instantly in response to the pointer’s position. However, it feels less like a tooltip and more like an expandable block of content, similar to spoilers (details/summary).
 
