@@ -13,6 +13,11 @@ This script introduces multiple changes to the Theming editor in Kanka. The corn
 
 [https://greasyfork.org/en/scripts/431419-campaign-css-splitter View script and screenshots]
 
+== Content Search Shortcut ==
+Adds another link to search bar suggestions as you type. Said link will take you the Search page to look for your input in entity content rather than limiting itself to titles.
+
+[https://greasyfork.org/en/scripts/437274-kanka-content-search-shortcut View script and screenshots]
+
 == Custom Keyboard Shortcuts for Summernote ==
 A customizable script to help you replace the key bindings for Summernote’s keyboard shortcuts.
 
