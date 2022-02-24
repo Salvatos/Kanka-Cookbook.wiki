@@ -10,7 +10,9 @@ Even on non-boosted campaigns, a header image can be set as a backdrop to this e
 
 = Widgets =
 
-Widgets come in a variety of types and sizes, each with a dedicated class that allows us to create specific rules based on both their content and their dimensions. Additionally, each widget has a unique ID, so you can design a very precise layout and give any single widget a distinct look.
+Widgets come in a variety of types and sizes, each with a dedicated class that allows us to create specific rules based on both their content and their dimensions. Since Kanka 1.22, you can give widgets custom CSS classes from their Setup tab, which can greatly simplify your selectors compared to using the size- and type-related classes as described below. For example, you could have a "blue-widget" class that gives those widgets a blue background. However, since some widget types have different HTML structures (detailed below), not all customizations will work across multiple types out of the box.
+
+Additionally, each widget has a unique ID you can find by inspecting it, so you can design a very precise layout and give any single widget a distinct look.
 
 == Layout ==
 
