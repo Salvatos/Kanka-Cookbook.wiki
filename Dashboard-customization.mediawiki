@@ -16,7 +16,7 @@ Additionally, each widget has a unique ID you can find by inspecting the contain
 
 == Layout ==
 
-Before we dive into the various widget types, it’s important to know how the dashboard is laid out. Widgets are placed on rows (<code>div#campaign-dashboard > section.content > div.row</code>) that can contain from 1 to 4 widgets. Their positions can be set in the Dashboard Settings page. To accommodate for the various possible widths, each row is broken down into up to 12 virtual columns, and widgets occupy a certain number of columns based on their defined width. For example, a 100%-width widget occupies all 12 columns via the class <code>div.col-md-12</code>, while a 50%-width widget occupies 6 columns via <code>div.col-md-6</code>. Therefore, you can target all widgets of a given format with a rule such as <code>.col-md-12 > .widget {}</code>.
+Before we dive into the various widget types, it’s important to know how the dashboard is laid out. Widgets are placed on rows (<code>div#campaign-dashboard > section.content > div.row</code>) that can contain from 1 to 4 widgets. Their positions can be set in the Dashboard Settings page via drag-and-drop. To accommodate for the various possible widths, each row is broken down into up to 12 virtual columns, and widgets occupy a certain number of columns based on their defined width. For example, a 100%-width widget occupies all 12 columns via the class <code>div.col-md-12</code>, while a 50%-width widget occupies 6 columns via <code>div.col-md-6</code>. Therefore, you can target all widgets of a given format with a rule such as <code>.col-md-12 > .widget {}</code>.
 
 The following table shows each available widget size by name, percentage and class.
 
