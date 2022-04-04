@@ -8,11 +8,6 @@ Automatically adds a Table of Contents block under the Pins sidebar of any entit
 
 [https://greasyfork.org/en/scripts/429442-kanka-automatic-table-of-contents View script and screenshots]
 
-== Campaign CSS Splitter ==
-This script introduces multiple changes to the Theming editor in Kanka. The cornerstone feature is that you can click a button to split your CSS into multiple form fields. Those fields are collapsed by default to help you quickly find the section you need, they can be renamed and reordered easily and they provide syntax highlighting using a customizable theme.
-
-[https://greasyfork.org/en/scripts/431419-campaign-css-splitter View script and screenshots]
-
 == Content Search Shortcut ==
 Adds another link to search bar suggestions as you type. Said link will take you the Search page to look for your input in entity content rather than limiting itself to titles.
 
@@ -54,6 +49,12 @@ A simple script that sets the cursor position to the start of the input field ra
 * The JSON Export option could be used to fetch limited additional data from an entity and display it on its front page (and/or display front page content in its subpages). It could even be used to get the full entity image URL and display it instead of a cropped version.
 
 = Retired scripts =
+
+== Campaign CSS Splitter ==
+A precursor to the new Theming area of Kanka, that allowed a user to split their campaign CSS into multiple form fields, with the ability to name and reorder sections, all while providing syntax highlighting.
+
+[https://greasyfork.org/en/scripts/431419-campaign-css-splitter View script and screenshots]
+
 == HTML Inserter for Summernote ==
 An earlier iteration of the Marketplace Toolbar that only inserted predefined code snippets.
 
