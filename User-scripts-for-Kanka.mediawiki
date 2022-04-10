@@ -13,6 +13,11 @@ Adds another link to search bar suggestions as you type. Said link will take you
 
 [https://greasyfork.org/en/scripts/437274-kanka-content-search-shortcut View script and screenshots]
 
+== Copy Post With Title ==
+Changes the behaviour of the "Copy advanced mention" option on your Kanka entities’ posts to display the post’s title rather than the parent entity’s title.
+
+[https://greasyfork.org/en/scripts/443135-kanka-copy-post-with-title View script and screenshot]
+
 == Custom Keyboard Shortcuts for Summernote ==
 A customizable script to help you replace the key bindings for Summernote’s keyboard shortcuts.
 
