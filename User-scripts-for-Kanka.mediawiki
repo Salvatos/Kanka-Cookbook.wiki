@@ -4,7 +4,7 @@ __TOC__
 
 = Scripts =
 == Advanced Mention Name Reminder ==
-er an advanced mention in Summernote to show its target entity’s name in a tooltip.
+Hover an advanced mention in Summernote to show its target entity’s name in a tooltip.
 
 [https://greasyfork.org/en/scripts/445030-advanced-mention-name-reminder View script and screenshots]
 
