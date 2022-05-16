@@ -57,6 +57,7 @@ A simple script that sets the cursor position to the start of the input field ra
 = Ideas and work in progress =
 * Currently testing and refining an alternate entity header that (in my opinion) makes better use of space and standardizes how some elements are displayed (breadcrumbs, tags, buttons). This includes moving entity images back to the top of the entity sidebar, ensuring that the header adapts to any title length and any number of tags, and changing the way breadcrumbs, tags, location, type, etc. are presented.
 * The JSON Export option could be used to fetch limited additional data from an entity and display it on its front page (and/or display front page content in its subpages). It could even be used to get the full entity image URL and display it instead of a cropped version.
+* I’m using the above to build an entity previewer that loads an external entity’s name, entry and pinned attributes and displays them in a modal when the user clicks an icon next to an entity mention. This makes it easier to get the gist of a mentioned entity without opening it in a new tab, and shows more information than Kanka’s mention tooltips.
 
 = Retired scripts =
 
