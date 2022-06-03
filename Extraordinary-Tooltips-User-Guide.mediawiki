@@ -44,7 +44,7 @@ There is also a third approach, which is to combine multiple sources in order to
 |-
 | The target entity’s tags are listed in the mention and can be used to determine the tooltip’s styles instead of manually adding classes to the transclusion code, as will be described later on.
 | Classes must be used for styling. Note that entries and attributes use slightly different markup and classes.
-| The added layering of attributes in entries and entries in attributes may required additional CSS rules or more complex selectors.
+| The added layering of attributes in entries and entries in attributes may require additional CSS rules or more complex selectors.
 |}
 
 = The Code =
