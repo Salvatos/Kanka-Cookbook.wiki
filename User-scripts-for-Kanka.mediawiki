@@ -43,6 +43,11 @@ A nifty little script that adds an unobtrusive dropdown menu next to the Collaps
 
 [https://greasyfork.org/en/scripts/435085-kanka-jump-to-post View script and screenshots]
 
+==  Map Path Helper ==
+Adds a button to the polygon marker editor in Kanka maps that manipulates coordinates in the text field in order to turn them into a single line. For example, you can click any three points on the map and activate the Helper to end up with a continuous line instead of an enclosed triangle.
+
+[https://greasyfork.org/en/scripts/446372-kanka-map-path-helper View script and screenshots]
+
 ==  Marketplace Toolbar for Summernote ==
 Adds buttons to the Summernote editor toolbar that can be used to insert HTML elements or classes required by various Marketplace themes with a simple click. You will no longer need to memorize or look up the code, nor to type it all in or copy-paste it into the editor. Just select the plugin (and variant, if applicable) to insert the appropriate code, and customize it further if needed. Most features are compatible with both the visual and code editors.
 
