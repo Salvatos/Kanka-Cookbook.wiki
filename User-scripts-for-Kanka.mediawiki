@@ -13,11 +13,6 @@ Automatically adds a Table of Contents block under the Pins sidebar of any entit
 
 [https://greasyfork.org/en/scripts/429442-kanka-automatic-table-of-contents View script and screenshots]
 
-== Content Search Shortcut ==
-Adds another link to search bar suggestions as you type. Said link will take you the Search page to look for your input in entity content rather than limiting itself to titles.
-
-[https://greasyfork.org/en/scripts/437274-kanka-content-search-shortcut View script and screenshots]
-
 == Copy Post With Title ==
 Changes the behaviour of the "Copy advanced mention" option on your Kanka entities’ posts to display the post’s title rather than the parent entity’s title.
 
@@ -52,6 +47,11 @@ Adds a button to the polygon marker editor in Kanka maps that manipulates coordi
 Adds buttons to the Summernote editor toolbar that can be used to insert HTML elements or classes required by various Marketplace themes with a simple click. You will no longer need to memorize or look up the code, nor to type it all in or copy-paste it into the editor. Just select the plugin (and variant, if applicable) to insert the appropriate code, and customize it further if needed. Most features are compatible with both the visual and code editors.
 
 [https://greasyfork.org/en/scripts/430213-kanka-marketplace-toolbar-for-summernote View script and screenshots]
+
+== Search Upgrades ==
+Adds another link to search bar suggestions as you type. Said link will take you the Search page to look for your input in entity content rather than limiting itself to titles. Optionally, you can also use this script to quickly find campaign or user settings without navigating through the interface.
+
+[https://greasyfork.org/en/scripts/437274-kanka-content-search-shortcut View script and screenshots]
 
 == Summernote Code View to the Top ==
 A simple script that sets the cursor position to the start of the input field rather than the end when switching to Code View in the Summernote editor, which is more consistent with what happens when you switch back to the visual editor.
