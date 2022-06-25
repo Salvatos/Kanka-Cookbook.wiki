@@ -180,7 +180,7 @@ And you can handle an arbitrary number of possible values with @elseif:
 		Do something for everyone else
 @endswitch
 ```
-* If a case is matched, the associated code will be executed. If that block ends with `@break`, the rest of the switch will be ignored. But if there is not `@break`, every subsequent case will be executed (until a `@break` happens, at least)!
+* If a case is matched, the associated code will be executed. If that block ends with `@break`, the rest of the switch will be ignored. But if there is not `@break`, every subsequent case will **also** be executed (until a `@break` happens, at least)!
 * If no case is matched, the optional `@default` block will be executed, if provided.
 * You can write several empty cases in a row to give them a shared block to execute:
 ```ruby
