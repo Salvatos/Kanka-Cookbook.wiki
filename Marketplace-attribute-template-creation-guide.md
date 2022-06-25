@@ -253,7 +253,8 @@ Lastly, you can use the @continue statement, which lets you tell a loop to not d
 The exact syntax and possibilities will depend on how it is implemented; hopefully we will be able to either select more specific attributes to iterate through, or use other statements to skip the names or values we don’t want to affect.
 
 # Conclusion
-And that’s about all I have for now!
+And that’s about all I have for now! If you have any questions, feel free to ask me on Discord or open an Issue here.
 
-A lot of time and effort went into creating this guide. If it helped you, please consider supporting my work with a tip on my Ko-fi page :)
+A lot of time and effort went into creating this guide. If it helped you, please consider supporting my work with a tip on my Ko-fi page :) I am also sometimes available for commissions to help directly with your templates or CSS.
+
 [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/K3K6BVTF4)
