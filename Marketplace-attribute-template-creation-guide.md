@@ -6,7 +6,7 @@ First, let’s review what MATs can do, especially in contrast to the attribute 
 1. **CSS.** Your MAT has its own dedicated stylesheet that is loaded exclusively on the Attributes page of the entities it is applied to. Otherwise, this works similarly to the stylesheets you can create in the Theming page of your campaign’s settings.
 1. **HTML.** The contents of this field will completely replace the attribute listing that you normally see in the Attributes page. The markup you enter here will define the layout of the main content area, including which attributes are displayed in what order and how. Even more importantly, it allows a limited set of logic operations and "control structures" such as conditional statements (if, else if, else) and loops.
 
-Before we get ahead of ourselves, let’s quickly run through some general tips for the simpler aspects of creating a MAT.
+Before we get ahead of ourselves, let’s quickly run through some general tips and caveats for the simpler aspects of creating a MAT.
 
 ## General
 * A good thing to know as you start developing your plugin is that you can install it to your campaign while it’s still a draft. Then apply it to a test entity and your changes will automatically be synced to your campaign – just refresh the page to see the updated results.
@@ -119,7 +119,7 @@ One of the most reliable tests, @isset will tell you if an attribute exists, and
 ```
 
 ## Comparisons, conditions and loops
-Now that we know how to ensure that our attributes are set as expected, let’s finish with a detailed look at our various options for conditional logic and loops. We’ve already seen a bit of @if in action, which is likely the statement you will use the most. In addition to just testing if a variable is "true", @if is frequently used to compare a variable’s value with the ones we expect, using the operators that follow. However, these are not specific to @if and you will also see them in various examples below.
+Now that we know how to ensure that our attributes are set as expected, let’s continue with a detailed look at our various options for conditional logic and loops. We’ve already seen a bit of @if in action, which is likely the statement you will use the most. In addition to just testing if a variable is "true", @if is frequently used to compare a variable’s value with the ones we expect, using the operators that follow. However, these are not specific to @if and you will also see them in various examples below.
 
 ### Comparison operators
 * `$var == "text"`: true if the value matches "text" exactly.
