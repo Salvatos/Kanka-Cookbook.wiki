@@ -66,7 +66,7 @@ Those variables are used in three ways, or formats:
 Here are a few more general tips regarding Blade syntax:
 
 * If you have experience with programming languages but not templating engines, keep in mind that the HTML field isn’t primarily code in which you need to specifically instruct the server to display content with functions like `echo()` or `print()`. Rather, it’s a partial HTML file in which bits of Blade syntax can perform operations that modify the output. So something like `@if($var) Show this @endif` might seem incomplete or incorrect because "Show this" is just "floating" there between statements without even being wrapped in quotes, but it will produce valid HTML.
-* Spaces aren’t necessary when displaying variables (`{{$displayName}}` will work as well as `{{ $displayName }}`), but are necessary around @ statements. For example, `@if($var)Show this@endif` will fail.
+* Spaces aren’t necessary when displaying variables (`{{$displayName}}` will work as well as `{{ $displayName }}`), but are necessary before @ statements. For example, `@if(1 == 1)Show this@endif` will fail but `@if(1 == 1)Show this @endif` will work.
 * Though it is listed on the [MAT helper page](https://marketplace.kanka.io/helpers/template-html), the @foreach loop is not currently supported. Back in 2021, Jay mentioned wanting to implement it in 2022.
 
 And now, let’s dive into the various statements available to us.
