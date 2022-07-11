@@ -3,11 +3,6 @@ The links that follow will take you to various [https://www.tampermonkey.net Tam
 __TOC__
 
 = Scripts =
-== Advanced Mention Name Reminder ==
-Hover an advanced mention in Summernote to show its target entity’s name in a tooltip.
-
-[https://greasyfork.org/en/scripts/445030-advanced-mention-name-reminder View script and screenshots]
-
 == Automatic Table of Contents ==
 Automatically adds a Table of Contents block under the Pins sidebar of any entity on Kanka, with clickable links to each heading and optional "back to top" links. It integrates seamlessly with any official theme and can be customized further using campaign CSS.
 
@@ -65,6 +60,10 @@ A simple script that sets the cursor position to the start of the input field ra
 * I’m using the above to build an entity previewer that loads an external entity’s name, entry and pinned attributes and displays them in a modal when the user clicks an icon next to an entity mention. This makes it easier to get the gist of a mentioned entity without opening it in a new tab, and shows more information than Kanka’s mention tooltips.
 
 = Retired scripts =
+== Advanced Mention Name Reminder ==
+Showed advanced mentions’ target entity name in Summernote in superscript or in a tooltip for easier editing. Reimplemented as a purple tag in Kanka 1.31.
+
+[https://greasyfork.org/en/scripts/445030-advanced-mention-name-reminder View script and screenshots]
 
 == Campaign CSS Splitter ==
 A precursor to the new Theming area of Kanka, that allowed a user to split their campaign CSS into multiple form fields, with the ability to name and reorder sections, all while providing syntax highlighting.
