@@ -43,3 +43,10 @@ You can see the result below: "My own default name/type" appear at the top of th
 ![Step 7](https://kanka-user-assets.s3.eu-central-1.amazonaws.com/campaigns/19153/0186ad99-5879-4067-946b-978f75bbeef7.png)
 
 And now of course, as usual, you can edit the attributes on each specific entity to have all the right info! :)
+
+
+***
+
+If this guide helped you, a tip goes a long way to keep me making more of this kind of content :) I am also sometimes available for commissions to help directly with your templates or CSS. You can find me on Ko-fi:
+
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/K3K6BVTF4)
