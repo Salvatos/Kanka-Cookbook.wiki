@@ -58,3 +58,9 @@ This version also introduced a set of [https://developer.mozilla.org/en-US/docs/
 To get the most up-to-date list of such variables, I suggest switching to the Dark theme on your campaign and inspecting the ''dark.css'' stylesheet. Remember that you can add <code>?_theme=dark</code> to any Kanka URL to view the current page in a different theme without changing your user or campaign preferences!
 
 It may be worth pointing out that your theme can also ''override'' these custom properties’ values. You might do so globally at the <code>:root</code> level if your theme is a complete reskin, or locally on a specific element such as <code>#special-div em</code> or <code>blockquote.my-own-quote-theme</code> for use in multiple parts of your theme, but not elsewhere.
+
+<hr />
+
+If this guide helped you, a tip goes a long way to keep me making more of this kind of content :) I am also sometimes available for commissions to help directly with your templates or CSS. You can find me on Ko-fi:
+
+<a href="https://ko-fi.com/K3K6BVTF4" target="_blank"><img src="https://ko-fi.com/img/githubbutton_sm.svg" /></a>
