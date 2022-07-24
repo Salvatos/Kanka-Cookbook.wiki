@@ -11,7 +11,7 @@ Before we get ahead of ourselves, let’s quickly run through some general tips 
 ## General
 * A good thing to know as you start developing your plugin is that you can install it to your campaign while it’s still a draft. Then apply it to a test entity and your changes will automatically be synced to your campaign – just refresh the page to see the updated results.
 * Note however that the default attributes will not be reset on the entity if they change in the MAT. For those changes, it’s best to delete all attributes and reapply the template.
-* The Marketplace editor will warn you if your plugin contains invalid variable names and some other errors. Most errors however will be reported on the entity itself. Generally these will tell you roughly what’s wrong, but not where exactly the error occurred in your code.
+* The Marketplace editor will warn you if your plugin contains invalid variable names and some other errors. Most errors however will be reported on the entity itself. Generally these will tell you roughly what’s wrong, and the line number that caused it, though sometimes the root cause of a crash lies earlier in the code.
 
 ## Attributes
 * Pay attention to the naming limitations listed on the [MAT helper page](https://marketplace.kanka.io/helpers/template-html) to avoid errors, especially when it comes to special characters, spaces and capital letters. That page also explains how to deal with numeric attributes with limited ranges of values and the live editing feature, which are themselves explained in the [attribute helper page](https://kanka.io/en/helper/attributes), so I won’t go over those in this guide.
@@ -72,7 +72,7 @@ Here are a few more general tips regarding Blade syntax:
 And now, let’s dive into the various statements available to us.
 
 ## Testing variables
-Since your MAT will be used by other people and they can edit their entities’ attributes anytime, one important thing you will need to do is ensure the validity of not only attribute values, but the attributes themselves. As developers say, _never trust user input_. What happens if the attribute has been deleted or changed to the wrong type? What if it’s present but empty, and you need its value to proceed? Since you’re not building an actual application, you don’t have to be super diligent about this, but this section explains the problems you can expect and ways to mitigate them.
+Since your MAT will be used by other people and they can edit their entities’ attributes anytime, one important thing you will need to do is ensure the validity of not only attribute values, but the attributes themselves. As developers say, _never trust user input_. What happens if the attribute has been deleted or changed to the wrong type? What if it’s present but empty, and you need its value to proceed? Since you’re not building an actual application that could delete or corrupt anyone’s data, you don’t have to be super diligent about this, but this section explains the problems you can expect and ways to mitigate them.
 
 Below, I will show three ways to test variables and the results they give in different scenarios. To represent these scenarios, we will use the following variables/attribute values:
 * `$Set` is a standard attribute with a value set.
@@ -87,19 +87,19 @@ Each method has three possible outcomes:
 * **invalid** (the condition fails to execute and triggers an error).
 
 ### @isset
-One of the most reliable tests, @isset will tell you if an attribute exists, and will not throw an error otherwise, but doesn’t care whether it has a value. It returns `true` for `$Set`, `$Empty` and `$SectionName`, and `false` for `$Missing`. It also returns `true` for `$Checkbox` regardless of whether it is ticked. So it’s a good choice if you only want to know if the attribute _exists_ on the entity.
+One of the most reliable tests, @isset will tell you if an attribute exists, and will not throw an error otherwise, but doesn’t care whether it has a value. It returns `true` for `$Set`, `$Empty` and `$SectionName`, and `false` for `$Missing`. It also returns `true` for `$Checkbox` regardless of whether it is ticked. So it’s a good choice if you only want to know whether the attribute _exists_ on the entity.
 ```ruby
-@isset($Empty) isset is true for Empty @endisset
+@isset($Empty) isset is true for Empty @else so this not executed @endisset
 ```
 
 ### @empty
 @empty takes a nearly opposite approach and will give a positive result when an attribute has no value, including if it’s completely absent. It returns `true` for `$Missing`, `$Empty` and `$SectionName` (which has no value), and `false` for `$Set`. It also returns `true` for `$Checkbox` is unticked, or `false` if ticked. Useful when you want to do something when a value is not set, for example display a notice to the user. However, it doesn’t distinguish missing attributes from merely empty values.
 ```ruby
-@empty($Missing) empty is true for Missing @endempty
+@empty($Missing) empty is true for Missing @else so this is not executed @endempty
 ```
 
 ### @if
-@if can also be used to test variables without its typical "equal to / greater than / lower than" comparison operators, but works a little more implicitly. It only returns `true` for `$Set` and a ticked `$Checkbox`, and `false` for `$Empty`, `$SectionName` (which has no value), and an unticked `$Checkbox`. That makes it more or less the opposite of @empty, meaning you can use it to do something when a value is present. But since it also comes with an optional @else statement, you can use it to take action for each possible outcome.
+@if can also be used to test variables without its typical "equal to / greater than / lower than" comparison operators, but works a little more implicitly. It only returns `true` for `$Set` and a ticked `$Checkbox`, and `false` for `$Empty`, `$SectionName` (which has no value), and an unticked `$Checkbox`. That makes it more or less the opposite of @empty, meaning you can use it to do something when a value is present.
 ```ruby
 @if($Empty)
 	if is false for Empty so this is not executed
@@ -111,12 +111,24 @@ One of the most reliable tests, @isset will tell you if an attribute exists, and
 ```ruby
 @isset($Missing) isset is false for Missing so nothing here is executed
 	@if($Missing)
-		this is not executed
+		this is not executed, so there is no error
 	@else
 		this is not executed
 	@endif
 @endisset
 ```
+
+### Bonus round: default values using the ternary operator
+There is also another trick you can use when you want to revert to a default value when an attribute is empty. Say you have a `ChallengeLevel` attribute with only five possible values ranging from Trivial to Impossible, and you want Trivial to be the default when a user doesn’t specify. The following syntax basically means "Show the value of `$ChallengeLevel` if it’s set, or 'Trivial' if it’s not":
+```ruby
+{{ChallengeLevel ?: "Trivial"}}
+```
+In many cases, this is way faster than testing each attribute and running different code blocks based on their status. It’s especially convenient if you want to use attributes in calculations and want to avoid running into errors due to missing values, as it lets you define a safety net without a bunch of wordy conditions. For example, the following calculates a Perception score with a default of 0 for each possible bonus involved, all on a single line:
+```ruby
+@if ($Perception = ($WisMod ?: 0) + ($PerceptionProficiency ?: 0) + ($PerceptionItemBonus ?: 0))
+@endif
+```
+Note however that it will still generate an error when attributes are missing altogether, so you may want to test them with @isset first.
 
 ## Comparisons, conditions and loops
 Now that we know how to ensure that our attributes are set as expected, let’s continue with a detailed look at our various options for conditional logic and loops. We’ve already seen a bit of @if in action, which is likely the statement you will use the most. In addition to just testing if a variable is "true", @if is frequently used to compare a variable’s value with the ones we expect, using the operators that follow. However, these are not specific to @if and you will also see them in various examples below.
@@ -218,16 +230,23 @@ For MATs, @for has very limited uses since we don’t have access to things like
     ___________________________________<br />
 @endfor
 ```
-Or, if you wanted to highlight a character’s current level in a list, but also the ones immediately before and after, based on a `Level` attribute, you could run a loop for lower levels, one of near levels, and one for higher levels to get the complete list with the appropriate CSS class on each item:
+
+Another possible use is if you have attributes with similar names, for example an organization with a fixed number of members specified in attributes `$Member1`, `$Member2` and so on. You could then use *concatenation* in the variable names to run the same logic on all attributes instead of targeting each one’s name specifically:
 ```ruby
-@for ($i = 1; $i < $Level - 1; $i++)
-    <span class="normal">Level {{$i}}</span><br />
+@for ($i = 0; $i < 5; $i++)
+    {{ ${"Member".$i} }}<br />
 @endfor
-@for ($i = $Level - 1; $i <= $Level + 1; $i++)
-    <span class="special">Level {{$i}}!</span><br />
-@endfor
-@for ($i = $Level + 2; $i < 20; $i++)
-    <span class="normal">Level {{$i}}</span><br />
+```
+Here, the `${}` syntax allows us to combine multiple elements into a single variable name. In this case, we have a string `"Member"` concatenated with the `.` operator with a variable `$i`, resulting in *Member1* through *Member5* as the loop progresses.
+
+For a more complex example: say you wanted to highlight a character’s current level in a list, but also the ones immediately before and after, based on a `Level` attribute. You could print all 20 levels in one @for loop, with an @if condition to give a different CSS class to the desired levels:
+```ruby
+@for ($i = 1; $i <= 20; $i++)
+    <span class="
+    @if ($i > $Level -2 && $i < $Level + 2) special
+    @else normal
+    @endif
+    ">Level {{$i}}</span><br />
 @endfor
 ```
 
@@ -237,7 +256,7 @@ Lastly, you can use the @continue statement, which lets you tell a loop to not d
 @for ($i = 1; $i <= 5; $i++)
 	@if ($Path == $i)
 		@continue
-		When Path matches our current iteration, everything from this line down is skipped
+		When Path matches our current iteration, everything from this line down is skipped but the loop continues to iterate
 	@endif
 	You could switch to Path {{$i}}<br />
 @endfor
