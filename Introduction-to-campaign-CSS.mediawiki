@@ -116,3 +116,9 @@ body { ... }
 @import url('...');
 ```
 |}
+
+<hr />
+
+If this guide helped you, a tip goes a long way to keep me making more of this kind of content :) I am also sometimes available for commissions to help directly with your templates or CSS. You can find me on Ko-fi:
+
+<a href="https://ko-fi.com/K3K6BVTF4" target="_blank"><img src="https://ko-fi.com/img/githubbutton_sm.svg" /></a>
