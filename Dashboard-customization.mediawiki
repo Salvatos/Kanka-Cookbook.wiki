@@ -131,3 +131,9 @@ Once your excerpts and dashboards are mapped out, all you need to do is hide eve
 ```
 
 Beyond these variant excerpts, you can of course also customize the appearance of each Campaign Header by targeting <code>.campaign-header</code>, <code>.campaign-content</code>, etc. as appropriate to change the background image source, display a different title or none, etc.
+
+<hr />
+
+If this guide helped you, a tip goes a long way to keep me making more of this kind of content :) I am also sometimes available for commissions to help directly with your templates or CSS. You can find me on Ko-fi:
+
+<a href="https://ko-fi.com/K3K6BVTF4" target="_blank"><img src="https://ko-fi.com/img/githubbutton_sm.svg" /></a>
