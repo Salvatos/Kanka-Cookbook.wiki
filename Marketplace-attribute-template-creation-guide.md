@@ -1,29 +1,15 @@
-This guide will introduce you to the basics of creating a Marketplace attribute template (or "character sheet" as it is broadly named nowadays), then dive into the more advanced capabilities offered by the Blade syntax, such as conditional operations and loops. For simplicity, I will refer to them as MATs or simply templates.
+This guide will introduce you to the basics of creating a Marketplace attribute template (or "character sheet" as it is broadly named nowadays). For simplicity, I will refer to them as _MATs_ or simply _templates_. It is recommended to know the basics of HTML before you look into creating a template, and a minimal understanding of what CSS is would also be beneficial. Rather than try to be a crash course in HTML and CSS, this guide focuses on the structure and functionality of MATs and dives into the more advanced capabilities offered by the Blade syntax, such as conditional operations and loops. It will be most beneficial to those who can already build simple web pages but are not familiar with programming languages.
 
 # The basics
-First, let’s review what MATs can do, especially in contrast to the attribute templates you can create directly on your campaign. The creation interface essentially comes in three parts; in reverse order, these are:
-1. **Attributes.** Just like on your campaign, you can define a series of attribute names and types, and optionally their default values. Those will be added to any entity you apply the template to. However, unlike campaign attribute templates, you cannot apply multiple MATs to an entity, because they control how the Attributes page is formatted and are mutually exclusive.
-1. **CSS.** Your MAT has its own dedicated stylesheet that is loaded exclusively on the Attributes page of the entities it is applied to. Otherwise, this works similarly to the stylesheets you can create in the Theming page of your campaign’s settings.
+First, let’s review what MATs can do, especially in contrast to the [attribute templates](https://docs.kanka.io/en/latest/entities/attribute-templates.html) you can create directly on your campaign. The creation interface essentially comes in three parts; in reverse order, these are:
+1. **Attributes.** Just like on your campaign, you can define a series of attribute names and types, and optionally their default values. Those will be added to any entity you apply the template to. However, unlike campaign attribute templates, you cannot apply multiple MATs to an entity, because they control how the [Attributes page](https://docs.kanka.io/en/latest/features/attributes.html) is formatted and are mutually exclusive.
+1. **CSS.** Your MAT has its own dedicated stylesheet that is loaded exclusively on the Attributes page of the entities it is applied to. Otherwise, this works similarly to the stylesheets you can create in the [Theming page](https://docs.kanka.io/en/latest/features/campaigns/theming.html) of your campaign’s settings.
 1. **HTML.** The contents of this field will completely replace the attribute listing that you normally see in the Attributes page. The markup you enter here will define the layout of the main content area, including which attributes are displayed in what order and how. Even more importantly, it allows a limited set of logic operations and "control structures" such as conditional statements (if, else if, else) and loops.
 
-Before we get ahead of ourselves, let’s quickly run through some general tips and caveats for the simpler aspects of creating a MAT.
-
-## General
+Before we get ahead of ourselves, let’s quickly run through some general tips and caveats for the simpler aspects of creating a MAT:
 * A good thing to know as you start developing your plugin is that you can install it to your campaign while it’s still a draft. Then apply it to a test entity and your changes will automatically be synced to your campaign – just refresh the page to see the updated results.
 * Note however that the default attributes will not be reset on the entity if they change in the MAT. For those changes, it’s best to delete all attributes and reapply the template.
 * The Marketplace editor will warn you if your plugin contains invalid variable names and some other errors. Most errors however will be reported on the entity itself. Generally these will tell you roughly what’s wrong, and the line number that caused it, though sometimes the root cause of a crash lies earlier in the code.
-
-## Attributes
-* Pay attention to the naming limitations listed on the [MAT helper page](https://marketplace.kanka.io/helpers/template-html) to avoid errors, especially when it comes to special characters, spaces and capital letters. That page also explains how to deal with numeric attributes with limited ranges of values and the live editing feature, which are themselves explained in the [attribute helper page](https://kanka.io/en/helper/attributes), so I won’t go over those in this guide.
-* You should avoid using "name" as an attribute name since it is currently bugged and will show the name of the last attribute in the entity (typically `_layout`, which is automatically added by the MAT) rather than the value of your "name" attribute.
-
-## CSS
-* Fonts cannot be imported from services like Google Fonts using `@import` rules, because Kanka dynamically injects custom properties for each attribute at the top of the stylesheet when serving a page (for example, if you have an attribute named `clan_color`, it will inject `:root { --attribute-clan-color: value;}` with the value set on this entity). Since @import rules are only valid at the very beginning of a stylesheet, those custom properties invalidate them. To work around this, you will need to ask users to add @import rules to their campaign CSS (at the top of their first stylesheet) or use base64 encoding to define the font with a `@font-face` rule.
-* I recommend wrapping your template in a container with a unique ID or class and prefacing every CSS declaration with that ID/class to avoid conflicts with other Marketplace themes or campaign CSS. For example, use `#my-awesome-template table {}` rather than just `table {}`. Even though you don’t have to worry about affecting tables outside the Attributes page, those other stylesheets could mess with _your_ design.
-
-## HTML
-* MATs are subjected to the same HTML and CSS filters as the rest of Kanka. If you try to include tags or properties that are not allowed, they will be automatically removed without any sort of notice and likely break your output. You can find the current whitelists on Kanka’s Github [here](https://github.com/owlchester/kanka/blob/develop/config/purify.php).
-* Any attributes that you don’t include in the HTML field will not show at all on Attributes pages. This is intentional, so you can use attributes purely for calculations without displaying them. If you don’t see an attribute you think should be there, you probably misspelled its name, or something in your HTML or CSS is hiding it from view.
 
 ## A simple example
 Without going into the details of HTML and CSS, here is a simple example of how the three fields come together.
@@ -55,19 +41,19 @@ As you can see, `charAge` isn’t displayed at all even if the entity defines it
 # Variables
 All right, so let’s start talking about the interesting stuff. First, you’ll need to know exactly how to handle variables to manipulate your attributes as needed. MATs use the [Blade](https://laravel.com/docs/7.x/blade) syntax, which is a limited and simplified layer on top of the PHP programming language. Using that syntax, Kanka provides you with one variable per attribute in your template, and they look like this: `$displayName`.
 
-* Note that you _cannot_ create additional variables for behind-the-scenes operations. If you need a variable, you must create a corresponding attribute. _(This is not technically true at the time of writing, but what is intended, so I will stick to that assumption.)_
+* Note that you _cannot_ create additional variables in your code for behind-the-scenes operations. If you need a variable, you must create a corresponding attribute. _(This is not technically true at the time of writing, but what is intended, so I will stick to that assumption.)_
 
 Those variables are used in three ways, or formats:
 1. **Displayed as plain text:** Use this syntax: `{{ $displayName }}` to display the attribute as plain text, meaning that any HTML in the value will not be interpreted as such. Example: `<em>Not italicized</em>` will show `<em>Not italicized</em>`.
 1. **Displayed as HTML:** Use this syntax: `{!! $displayName !!}` to display the attribute as formatted HTML. Example: `<em>Italicized</em>` will show _Italicized_.
-1. **Used in operations:** When used inside comparisons, loops, etc., the variable does not need to be wrapped in anything. Example: `@if ($displayName == "Ziggy")...`.
+1. **Used in Blade statements:** When used inside comparisons, loops, etc., the variable does not need to be wrapped in anything. Example: `@if ($displayName == "Ziggy")...`.
 
 # Working with Blade
 Here are a few more general tips regarding Blade syntax:
 
-* If you have experience with programming languages but not templating engines, keep in mind that the HTML field isn’t primarily code in which you need to specifically instruct the server to display content with functions like `echo()` or `print()`. Rather, it’s a partial HTML file in which bits of Blade syntax can perform operations that modify the output. So something like `@if($var) Show this @endif` might seem incomplete or incorrect because "Show this" is just "floating" there between statements without even being wrapped in quotes, but it will produce valid HTML.
-* Spaces aren’t necessary when displaying variables (`{{$displayName}}` will work as well as `{{ $displayName }}`), but are necessary before @ statements. For example, `@if(1 == 1)Show this@endif` will fail but `@if(1 == 1)Show this @endif` will work.
-* Though it is listed on the [MAT helper page](https://marketplace.kanka.io/helpers/template-html), the @foreach loop is not currently supported. Back in 2021, Jay mentioned wanting to implement it in 2022.
+* If you have experience with programming languages but not templating engines, keep in mind that you don’t need functions like `echo()` or `print()` to display HTML. Rather, the HTML field is mostly a partial HTML file in which bits of Blade syntax can perform operations that determine what parts make it to the final file. So something like `@if($var) <span>Hello world!</span> @endif` might seem incomplete or incorrect because the HTML is just "floating" there between statements, but it will produce valid HTML.
+* Spaces aren’t necessary when displaying variables (i.e. `{{$displayName}}` will work as well as `{{ $displayName }}`), but are necessary before @ statements. For example, `@if(1 == 1)Show this@endif` will fail but `@if(1 == 1)Show this @endif` will work.
+* Though it is listed on the [MAT helper page](https://marketplace.kanka.io/helpers/template-html), the @foreach loop is not currently supported. Back in 2021, Jay mentioned wanting to implement it in 2022, but changes made following the discovery of a vulnerability might make it more difficult to implement.
 
 And now, let’s dive into the various statements available to us.
 
@@ -81,21 +67,30 @@ Below, I will show three ways to test variables and the results they give in dif
 * `$Checkbox` is a checkbox attribute, which can be on or off.
 * `$SectionName` is a section attribute, and cannot have a value.
 
+Feel free to recreate them in a test entity to reproduce or adapt the examples that follow and see for yourself.
+
 Each method has three possible outcomes:
 * **true** (the condition is considered positive and executes the associated code);
 * **false** (the condition is considered negative and the associated code is ignored/skipped);
 * **invalid** (the condition fails to execute and triggers an error).
 
+The following table summarizes the results detailed in the next paragraphs:
+| Test   | $Set  | $Empty | $Missing    | $Checkbox (on) | $Checkbox (off) | $SectionName |
+|--------|-------|--------|-------------|----------------|-----------------|--------------|
+| @isset | true  | true   | false       | true           | true            | true         |
+| @empty | false | true   | true        | false          | true            | true         |
+| @if    | true  | false  | **invalid** | true           | false           | false        |
+
 ### @isset
 One of the most reliable tests, @isset will tell you if an attribute exists, and will not throw an error otherwise, but doesn’t care whether it has a value. It returns `true` for `$Set`, `$Empty` and `$SectionName`, and `false` for `$Missing`. It also returns `true` for `$Checkbox` regardless of whether it is ticked. So it’s a good choice if you only want to know whether the attribute _exists_ on the entity.
 ```ruby
-@isset($Empty) isset is true for Empty @else so this not executed @endisset
+@isset($Empty) isset is true for Empty @else but false for Missing @endisset
 ```
 
 ### @empty
 @empty takes a nearly opposite approach and will give a positive result when an attribute has no value, including if it’s completely absent. It returns `true` for `$Missing`, `$Empty` and `$SectionName` (which has no value), and `false` for `$Set`. It also returns `true` for `$Checkbox` is unticked, or `false` if ticked. Useful when you want to do something when a value is not set, for example display a notice to the user. However, it doesn’t distinguish missing attributes from merely empty values.
 ```ruby
-@empty($Missing) empty is true for Missing @else so this is not executed @endempty
+@empty($Missing) empty is true for Missing @else but false for Set @endempty
 ```
 
 ### @if
@@ -111,9 +106,9 @@ One of the most reliable tests, @isset will tell you if an attribute exists, and
 ```ruby
 @isset($Missing) isset is false for Missing so nothing here is executed
 	@if($Missing)
-		this is not executed, so there is no error
+		this would trigger an error if not for isset
 	@else
-		this is not executed
+		this is what displays if the variable exists AND has a value
 	@endif
 @endisset
 ```
@@ -121,7 +116,7 @@ One of the most reliable tests, @isset will tell you if an attribute exists, and
 ### Bonus round: default values using the ternary operator
 There is also another trick you can use when you want to revert to a default value when an attribute is empty. Say you have a `ChallengeLevel` attribute with only five possible values ranging from Trivial to Impossible, and you want Trivial to be the default when a user doesn’t specify. The following syntax basically means "Show the value of `$ChallengeLevel` if it’s set, or 'Trivial' if it’s not":
 ```ruby
-{{ChallengeLevel ?: "Trivial"}}
+{{$ChallengeLevel ?: "Trivial"}}
 ```
 In many cases, this is way faster than testing each attribute and running different code blocks based on their status. It’s especially convenient if you want to use attributes in calculations and want to avoid running into errors due to missing values, as it lets you define a safety net without a bunch of wordy conditions. For example, the following calculates a Perception score with a default of 0 for each possible bonus involved, all on a single line:
 ```ruby
@@ -134,9 +129,9 @@ Note however that it will still generate an error when attributes are missing al
 Now that we know how to ensure that our attributes are set as expected, let’s continue with a detailed look at our various options for conditional logic and loops. We’ve already seen a bit of @if in action, which is likely the statement you will use the most. In addition to just testing if a variable is "true", @if is frequently used to compare a variable’s value with the ones we expect, using the operators that follow. However, these are not specific to @if and you will also see them in various examples below.
 
 ### Comparison operators
-* `$var == "text"`: true if the value matches "text" exactly.
+* `$var == "text"`: true if the value matches "text" exactly. Note that text requires quotation marks.
 * `$var != "text"`: true if the value does not match "text".
-* `$var == 5`: true if the value is 5.
+* `$var == 5`: true if the value is 5. Note that numbers do not use quotation marks.
 * `$var < 5`: true if the value is lower than 5.
 * `$var > 5`: true if the value is greater than 5.
 * `$var <= 5`: true if the value is 5 or less.
@@ -192,7 +187,7 @@ And you can handle an arbitrary number of possible values with @elseif:
 		Do something for everyone else
 @endswitch
 ```
-* If a case is matched, the associated code will be executed. If that block ends with `@break`, the rest of the switch will be ignored. But if there is not `@break`, every subsequent case will **also** be executed (until a `@break` happens, at least)!
+* If a case is matched, the associated code will be executed. If that block ends with `@break`, the rest of the switch will be ignored. But if there is no `@break`, every subsequent case will **also** be executed (until a `@break` happens, at least)!
 * If no case is matched, the optional `@default` block will be executed, if provided.
 * You can write several empty cases in a row to give them a shared block to execute:
 ```ruby
@@ -211,6 +206,8 @@ And you can handle an arbitrary number of possible values with @elseif:
 ```
 
 ### @for, @continue, @endfor
+**Warning:** The `@for (` syntax with a space is broken at the time of writing and does not produce a helpful error message. Instead, use `@for(` without a space.
+
 @for is the only type of loop allowed for MATs at the time of writing and basically repeats a set of operations a certain number of times – typically, incrementing a variable to track your progress and determine when to stop. It takes three arguments:
 1. An expression to execute before starting the loop;
 1. A condition that determines whether the current iteration should cause the included code’s execution (if not, the loop ends).
@@ -222,24 +219,24 @@ Thus, a typical @for loop looks like this:
     The current value is {{ $i }}
 @endfor
 ```
-Here, an "iterator" (`$i`) is created to keep track of how many times the loop has executed, starting at zero times. `$i < 10` means it runs until `$i` reaches a value of 9. And `$i++` increments the value of our tracker by 1 after each iteration. Therefore, the text will be displayed 10 times with an increasing number from 0 to 9.
+Here, an "iterator" (`$i`) is created to keep track of how many times the loop has executed, starting at zero times. `$i < 10` means it runs until `$i` reaches a value of 9, inclusively. And `$i++` increments the value of our tracker by 1 after each iteration. Therefore, the text will be displayed 10 times with an increasing number from 0 to 9. The last iteration will see that `$i` is not lower than 10 and end the loop.
 
-For MATs, @for has very limited uses since we don’t have access to things like sets, collections or arrays to run through and process in a streamlined way. But for the sake of giving an example, suppose you had an attribute named `RowsToShow` and you wanted to use that to determine how many empty lines to provide for note-taking (suppose you were going to print your template), you could then do:
+For MATs, @for has very limited uses since we don’t have access to things like sets, collections or arrays to run through and process in a streamlined way – we only have simple predefined variables that contain text or numbers. But for the sake of giving an example, suppose you had an attribute named `RowsToShow` and you wanted to use that to determine how many empty lines to provide for note-taking (suppose you were going to print your template), you could then do:
 ```ruby
 @for ($i = 0; $i < $RowsToShow; $i++)
     ___________________________________<br />
 @endfor
 ```
 
-Another possible use is if you have attributes with similar names, for example an organization with a fixed number of members specified in attributes `$Member1`, `$Member2` and so on. You could then use *concatenation* in the variable names to run the same logic on all attributes instead of targeting each one’s name specifically:
+Another possible use is if you have attributes with similar names, for example an organization with a fixed number of members specified in attributes `Member1`, `Member2` and so on. You could then use *concatenation* in the variable names to run the same logic on all attributes instead of targeting each one’s name specifically:
 ```ruby
-@for ($i = 0; $i < 5; $i++)
+@for ($i = 1; $i <= 5; $i++)
     {{ ${"Member".$i} }}<br />
 @endfor
 ```
 Here, the `${}` syntax allows us to combine multiple elements into a single variable name. In this case, we have a string `"Member"` concatenated with the `.` operator with a variable `$i`, resulting in *Member1* through *Member5* as the loop progresses.
 
-For a more complex example: say you wanted to highlight a character’s current level in a list, but also the ones immediately before and after, based on a `Level` attribute. You could print all 20 levels in one @for loop, with an @if condition to give a different CSS class to the desired levels:
+For a more complex example: say you wanted to highlight a character’s current level in a list, but also the ones immediately before and after, based on a `Level` attribute. You could print all 20 levels in one @for loop, with an @if condition to give a different CSS class (either "special" or "normal") to the desired levels:
 ```ruby
 @for ($i = 1; $i <= 20; $i++)
     <span class="
@@ -270,6 +267,19 @@ Lastly, you can use the @continue statement, which lets you tell a loop to not d
 @endforeach
 ```
 The exact syntax and possibilities will depend on how it is implemented; hopefully we will be able to either select more specific attributes to iterate through, or use other statements to skip the names or values we don’t want to affect.
+
+# Troubleshooting, tips and things of note
+## Attributes
+* Pay attention to the naming limitations listed on the [MAT helper page](https://marketplace.kanka.io/helpers/template-html) to avoid errors, especially when it comes to special characters, spaces and capital letters. That page also explains how to deal with numeric attributes with limited ranges of values and the live editing feature, which are themselves explained in the [attribute helper page](https://kanka.io/en/helper/attributes), so I won’t go over those in this guide.
+* You should avoid using "name" as an attribute name since it is currently bugged and will show the name of the last attribute in the entity (typically `_layout`, which is automatically added by the MAT) rather than the value of your "name" attribute.
+
+## CSS
+* Fonts cannot be imported from services like Google Fonts using `@import` rules, because Kanka dynamically injects custom properties for each attribute at the top of the stylesheet when serving a page (for example, if you have an attribute named `clan_color`, it will inject `:root { --attribute-clan-color: value;}` with the value set on this entity). Since @import rules are only valid at the very beginning of a stylesheet, those custom properties invalidate them. To work around this, you will need to ask users to add @import rules to their campaign CSS (at the top of their first stylesheet) or use base64 encoding to define the font with a `@font-face` rule.
+* I recommend wrapping your template in a container with a unique ID or class and prefacing every CSS declaration with that ID/class to avoid conflicts with other Marketplace themes or campaign CSS. For example, use `#my-awesome-template table {}` rather than just `table {}`. Even though you don’t have to worry about affecting tables outside the Attributes page, those other stylesheets could mess with _your_ design.
+
+## HTML
+* MATs are subjected to the same HTML and CSS filters as the rest of Kanka. If you try to include tags or properties that are not allowed, they will be automatically removed without any sort of notice and likely break your output. You can find the current whitelists on Kanka’s Github [here](https://github.com/owlchester/kanka/blob/develop/config/purify.php).
+* Any attributes that you don’t include in the HTML field will not show at all on Attributes pages. This is intentional, so you can use attributes purely for calculations without displaying them. If you don’t see an attribute you think should be there, you probably misspelled its name, or something in your HTML or CSS is hiding it from view.
 
 # Conclusion
 And that’s about all I have for now! If you have any questions, feel free to ask me on Discord or open an Issue here.
