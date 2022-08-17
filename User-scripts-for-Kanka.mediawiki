@@ -43,6 +43,11 @@ Adds buttons to the Summernote editor toolbar that can be used to insert HTML el
 
 [https://greasyfork.org/en/scripts/430213-kanka-marketplace-toolbar-for-summernote View script and screenshots]
 
+== Mention Previewer ==
+Allows viewing mentioned entities in a modal that contains the full entry, posts, pinned attributes and images, without leaving the current page.
+
+[https://greasyfork.org/en/scripts/449641-kanka-mention-previewer View script and screenshots]
+
 == Search Upgrades ==
 Adds another link to search bar suggestions as you type. Said link will take you the Search page to look for your input in entity content rather than limiting itself to titles. Optionally, you can also use this script to quickly find campaign or user settings without navigating through the interface.
 
