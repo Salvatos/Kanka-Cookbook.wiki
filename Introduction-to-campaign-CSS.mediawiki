@@ -95,9 +95,9 @@ However, always keep in mind that @import rules only work when they are placed a
 
 {|
 |-
-! Valid
-! Valid
-! Invalid
+! Valid ✅
+! Valid ✅
+! Invalid ❌
 |-
 |
 ```css
