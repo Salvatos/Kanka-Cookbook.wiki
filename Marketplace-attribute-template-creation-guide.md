@@ -51,7 +51,7 @@ Those variables are used in three ways, or formats:
 # Working with Blade
 Here are a few more general tips regarding Blade syntax:
 
-* If you have experience with programming languages but not templating engines, keep in mind that you don’t need functions like `echo()` or `print()` to display HTML. Rather, the HTML field is mostly a partial HTML file in which bits of Blade syntax can perform operations that determine what parts make it to the final file. So something like `@if($var) <span>Hello world!</span> @endif` might seem incomplete or incorrect because the HTML is just "floating" there between statements, but it will produce valid HTML.
+* If you have experience with programming languages but not templating engines, keep in mind that you don’t need functions like `echo()` or `print()` to display HTML. Rather, everything that isn’t part of a statement is meant to be printed. HTML is the default, and programming logic the exception.
 * Spaces aren’t necessary when displaying variables (i.e. `{{$displayName}}` will work as well as `{{ $displayName }}`), but are necessary before @ statements. For example, `@if(1 == 1)Show this@endif` will fail but `@if(1 == 1)Show this @endif` will work.
 * Though it is listed on the [MAT helper page](https://marketplace.kanka.io/helpers/template-html), the @foreach loop is not currently supported. Back in 2021, Jay mentioned wanting to implement it in 2022, but changes made following the discovery of a vulnerability might make it more difficult to implement.
 
@@ -63,7 +63,7 @@ Since your MAT will be used by other people and they can edit their entities’ 
 Below, I will show three ways to test variables and the results they give in different scenarios. To represent these scenarios, we will use the following variables/attribute values:
 * `$Set` is a standard attribute with a value set.
 * `$Empty` is a standard attribute with no value set.
-* `$Missing` is not an attribute on the entity. Perhaps it was deleted or renamed, or there is a typo in your code.
+* `$Missing` is an attribute that doesn’t exist on the entity. Perhaps it was deleted or renamed by a user, or there is a typo in your code, or you simply forgot to create it.
 * `$Checkbox` is a checkbox attribute, which can be on or off.
 * `$SectionName` is a section attribute, and cannot have a value.
 
@@ -104,11 +104,11 @@ One of the most reliable tests, @isset will tell you if an attribute exists, and
 ```
 **However**, you’ll run into problems with @if when the attribute does not exist: `Error: Undefined variable $Missing` will crash your whole template. Therefore, if you want to perform an action when an attribute has a value, it’s safer to combine @isset and @if:
 ```ruby
-@isset($Missing) isset is false for Missing so nothing here is executed
+@isset($Missing) isset is false for Missing so everything within is ignored, and the if below will not throw an error nor be executed
 	@if($Missing)
-		this would trigger an error if not for isset
+		this is displayed if the attribute exists and has a value
 	@else
-		this is what displays if the variable exists AND has a value
+		this is displayed if the variable exists but has no value
 	@endif
 @endisset
 ```
@@ -121,6 +121,7 @@ There is also another trick you can use when you want to revert to a default val
 In many cases, this is way faster than testing each attribute and running different code blocks based on their status. It’s especially convenient if you want to use attributes in calculations and want to avoid running into errors due to missing values, as it lets you define a safety net without a bunch of wordy conditions. For example, the following calculates a Perception score with a default of 0 for each possible bonus involved, all on a single line:
 ```ruby
 @if ($Perception = ($WisMod ?: 0) + ($PerceptionProficiency ?: 0) + ($PerceptionItemBonus ?: 0))
+    Total Perception is: {{$Perception}}
 @endif
 ```
 Note however that it will still generate an error when attributes are missing altogether, so you may want to test them with @isset first.
@@ -129,8 +130,8 @@ Note however that it will still generate an error when attributes are missing al
 Now that we know how to ensure that our attributes are set as expected, let’s continue with a detailed look at our various options for conditional logic and loops. We’ve already seen a bit of @if in action, which is likely the statement you will use the most. In addition to just testing if a variable is "true", @if is frequently used to compare a variable’s value with the ones we expect, using the operators that follow. However, these are not specific to @if and you will also see them in various examples below.
 
 ### Comparison operators
-* `$var == "text"`: true if the value matches "text" exactly. Note that text requires quotation marks.
-* `$var != "text"`: true if the value does not match "text".
+* `$var == "text"`: true if the value matches "text" exactly. Note that text strings require quotation marks (single or double).
+* `$var != "text"`: true if the value does not match "text" exactly.
 * `$var == 5`: true if the value is 5. Note that numbers do not use quotation marks.
 * `$var < 5`: true if the value is lower than 5.
 * `$var > 5`: true if the value is greater than 5.
@@ -138,10 +139,10 @@ Now that we know how to ensure that our attributes are set as expected, let’s 
 * `$var >= 5`: true if the value is 5 or more.
 * `$var == false` or `!$var`: true if the value is empty but the attribute exists. This lets you test for a missing value, similarly to @empty, but will still throw an error if the attribute simply does not exist.
 
-What’s more, you can combine comparisons with AND (&&) and OR (||), as well as group them with parentheses:
+What’s more, you can combine comparisons with `AND` and `OR` (or respectively `&&` and `||` if you prefer), as well as group them with parentheses:
 * `@if ($a > $b AND $b > $c)`, or `@if ($a > $b && $b > $c)`, will only be true if both conditions are met;
-* `@if ($a > $b OR $b > $c)`, or `@if ($a > $b || $b > $c)`, will be true if **either** condition is met;
-* `@if (($a > $b OR $b > $c) && ($d > $c || $c > $e))`, will be true if **either** condition is met in **both** groups of comparisons.
+* `@if ($a > $b OR $b > $c)`, or `@if ($a > $b || $b > $c)`, will be true if **either** condition is met, or both;
+* `@if (($a > $b OR $b > $c) && ($d > $c || $c > $e))`, will be true if **either** condition is met in **both** groups of comparisons delimited by parentheses.
 
 All of those options give you vast possibilities to style things based on their value, hide or show entire sections depending on whether certain attributes are present, etc.
 
@@ -149,11 +150,11 @@ All of those options give you vast possibilities to style things based on their 
 When it comes to @if specifically, you can make a simple, one-off check:
 ```ruby
 @if($var == "This is it")
-	This is the only outcome I care about
+	This is the only outcome I care about; nothing happens for any other value
 @endif
 ```
 
-You can respond to two possibilities of a binary state:
+You can respond to two possibilities of a binary state with @else:
 ```ruby
 @if($Checkbox)
 	Do something if ticked
@@ -234,7 +235,7 @@ Another possible use is if you have attributes with similar names, for example a
     {{ ${"Member".$i} }}<br />
 @endfor
 ```
-Here, the `${}` syntax allows us to combine multiple elements into a single variable name. In this case, we have a string `"Member"` concatenated with the `.` operator with a variable `$i`, resulting in *Member1* through *Member5* as the loop progresses.
+Here, the `${}` syntax allows us to combine multiple elements into a single variable name. In this case, we have a string `"Member"` concatenated using the `.` operator with a variable `$i`, resulting in *Member1* through *Member5* as the loop progresses.
 
 For a more complex example: say you wanted to highlight a character’s current level in a list, but also the ones immediately before and after, based on a `Level` attribute. You could print all 20 levels in one @for loop, with an @if condition to give a different CSS class (either "special" or "normal") to the desired levels:
 ```ruby
@@ -255,12 +256,12 @@ Lastly, you can use the @continue statement, which lets you tell a loop to not d
 		@continue
 		When Path matches our current iteration, everything from this line down is skipped but the loop continues to iterate
 	@endif
-	You could switch to Path {{$i}}<br />
+	<a href...>Click here to see what you are missing out on in Path {{$i}}</a><br />
 @endfor
 ```
 
 ### @foreach, @continue, @endforeach
-@foreach is not currently implemented for MATs but will be a very interesting one that will make it much easier to loop through sets of attributes than with @for. Instead of a single incrementing variable, @foreach iterates over arrays – in other words, it takes a collection of variables and does something for each of them, stopping when there are no more variables to process. Assuming you have a fairly simple template where you want to do roughly the same thing to all attributes, and supposing that we have access to an `$attributes` array which contains pairs of all attribute names and values in the form `$attributes[{name: 'class', value: 'Mage'}, {name: 'level', value: '12'} ...]`, you would be able to iterate through them like so:
+@foreach is not currently implemented for MATs, but will be a very interesting one that will make it much easier to loop through sets of attributes than with @for. Instead of a single incrementing variable, @foreach iterates over arrays – in other words, it takes a collection of variables and does something for each of them, stopping when there are no more variables to process. Assuming you have a fairly simple template where you want to do roughly the same thing to all attributes, and supposing that we have access to an `$attributes` array which contains pairs of all attribute names and values in the form `$attributes[{name: 'class', value: 'Mage'}, {name: 'level', value: '12'} ...]`, you would be able to iterate through them like so:
 ```ruby
 @foreach ($attributes as $SingleAttribute)
     <p>The attribute {{ $SingleAttribute->name }} is set to {{ $SingleAttribute->value }}.</p>
@@ -274,7 +275,7 @@ The exact syntax and possibilities will depend on how it is implemented; hopeful
 * You should avoid using "name" as an attribute name since it is currently bugged and will show the name of the last attribute in the entity (typically `_layout`, which is automatically added by the MAT) rather than the value of your "name" attribute.
 
 ## CSS
-* I recommend wrapping your template in a container with a unique ID or class and prefacing every CSS declaration with that ID/class to avoid conflicts with other Marketplace themes or campaign CSS. For example, use `#my-awesome-template table {}` rather than just `table {}`. Even though you don’t have to worry about affecting tables outside the Attributes page, those other stylesheets could mess with _your_ design.
+* I recommend wrapping your template in a container with a unique ID or class and prefacing every CSS declaration with that ID/class to avoid conflicts with other Marketplace themes or campaign CSS. For example, use `#my-awesome-template table {}` rather than just `table {}`. Even though you don’t have to worry about affecting tables outside the Attributes page because your MAT’s stylesheet is not loaded elsewhere, those other stylesheets could mess with _your_ design.
 * As usual, to import fonts from services like Google Fonts, your `@import` rules need to be at the top of the stylesheet. Since every character sheet has a dedicated stylesheet, you don’t have to worry about conflicts with other themes or templates.
 * Kanka dynamically injects custom properties for each attribute at the bottom of the stylesheet when serving an Attributes page (for example, if you have an attribute named `clan_color`, it will inject `:root { --attribute-clan-color: value;}` with the value set on the specific entity). You can leverage this to let a user customize their character sheet’s aesthetics with parameters such as colors or background image sources, though I recommend also specifying a [fallback value](https://developer.mozilla.org/en-US/docs/Web/CSS/Using_CSS_custom_properties#custom_property_fallback_values). In particular, note that you cannot use a syntax like `background: url(var(--attribute-image));` — var() cannot be parsed inside url(), so the attribute value must correspond to the entire CSS property (`url(http...)`).
 
@@ -283,7 +284,7 @@ The exact syntax and possibilities will depend on how it is implemented; hopeful
 * Any attributes that you don’t include in the HTML field will not show at all on Attributes pages. This is intentional, so you can use attributes purely for calculations without displaying them. If you don’t see an attribute you think should be there, you probably misspelled its name, or something in your HTML or CSS is hiding it from view.
 
 # Conclusion
-And that’s about all I have for now! If you have any questions, feel free to ask me on Discord or open an Issue here.
+And that’s about all I have for now! If you have any questions, feel free to ask me on Discord or open an Issue here on Github.
 
 A lot of time and effort went into creating this guide. If it helped you, please consider supporting my work with a tip on my Ko-fi page :) I am also sometimes available for commissions to help directly with your templates or CSS.
 
