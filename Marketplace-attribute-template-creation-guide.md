@@ -271,7 +271,7 @@ The exact syntax and possibilities will depend on how it is implemented; hopeful
 
 # Troubleshooting, tips and things of note
 ## Attributes
-* Pay attention to the naming limitations listed on the [MAT helper page](https://marketplace.kanka.io/helpers/template-html) to avoid errors, especially when it comes to special characters, spaces and capital letters. That page also explains how to deal with numeric attributes with limited ranges of values and the live editing feature, which are themselves explained in the [attribute helper page](https://kanka.io/en/helper/attributes), so I won’t go over those in this guide.
+* Pay attention to the naming limitations listed on the [MAT helper page](https://marketplace.kanka.io/helpers/template-html) to avoid errors, especially when it comes to special characters, spaces and capital letters. That page also explains how to deal with numeric attributes with limited ranges of values and the live editing feature, which are themselves explained in the [attribute documentation](https://docs.kanka.io/en/latest/features/attributes.html), so I won’t go over those in this guide.
 * You should avoid using "name" as an attribute name since it is currently bugged and will show the name of the last attribute in the entity (typically `_layout`, which is automatically added by the MAT) rather than the value of your "name" attribute.
 
 ## CSS
