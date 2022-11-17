@@ -281,8 +281,9 @@ The exact syntax and possibilities will depend on how it is implemented; hopeful
 
 ## HTML
 * MATs are subjected to the same HTML and CSS filters as the rest of Kanka. If you try to include tags or properties that are not allowed, they will be automatically removed without any sort of notice and likely break your output. You can find the current whitelists on Kanka’s Github [here](https://github.com/owlchester/kanka/blob/develop/config/purify.php).
+* In addition, there is a filter for the Blade syntax, and if it finds something it doesn’t like, it will rip it out without warning. So **make a backup of your code every time you’re about to save** to avoid using large chunks of it without recourse (and to help you figure what exactly got ripped out so you can try to fix it).
 * Any attributes that you don’t include in the HTML field will not show at all on Attributes pages. This is intentional, so you can use attributes purely for calculations without displaying them. If you don’t see an attribute you think should be there, you probably misspelled its name, or something in your HTML or CSS is hiding it from view.
-* **_Why does my attribute's value show HTML tags instead of rendering them?_** If you display a Multiline attribute, remember to use this syntax: `{!! $attribute !!}` to render HTML. With the regular brackets-only syntax, even line breaks in the text field will be turned into HTML tags.
+* **_Why does my attribute’s value show HTML tags instead of rendering them?_** If you display a Multiline attribute, remember to use this syntax: `{!! $attribute !!}` to render HTML. With the regular brackets-only syntax, even line breaks in the text field will be turned into HTML tags.
 
 # Conclusion
 And that’s about all I have for now! If you have any questions, feel free to ask me on Discord or open an Issue here on Github.
