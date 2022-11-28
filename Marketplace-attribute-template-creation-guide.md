@@ -21,7 +21,7 @@ Without going into the details of HTML and CSS, here is a simple example of how 
 | charAge | Number  | (null)        |
 
 ### HTML
-```html
+```blade
 <p>Welcome to <span class="display-name">{{$displayName}}</span>’s character sheet!</p>
 ```
 
@@ -83,19 +83,19 @@ The following table summarizes the results detailed in the next paragraphs:
 
 ### @isset
 One of the most reliable tests, @isset will tell you if an attribute exists, and will not throw an error otherwise, but doesn’t care whether it has a value. It returns `true` for `$Set`, `$Empty` and `$SectionName`, and `false` for `$Missing`. It also returns `true` for `$Checkbox` regardless of whether it is ticked. So it’s a good choice if you only want to know whether the attribute _exists_ on the entity.
-```ruby
+```blade
 @isset($Empty) isset is true for Empty @else but false for Missing @endisset
 ```
 
 ### @empty
 @empty takes a nearly opposite approach and will give a positive result when an attribute has no value, including if it’s completely absent. It returns `true` for `$Missing`, `$Empty` and `$SectionName` (which has no value), and `false` for `$Set`. It also returns `true` for `$Checkbox` is unticked, or `false` if ticked. Useful when you want to do something when a value is not set, for example display a notice to the user. However, it doesn’t distinguish missing attributes from merely empty values.
-```ruby
+```blade
 @empty($Missing) empty is true for Missing @else but false for Set @endempty
 ```
 
 ### @if
 @if can also be used to test variables without its typical "equal to / greater than / lower than" comparison operators, but works a little more implicitly. It only returns `true` for `$Set` and a ticked `$Checkbox`, and `false` for `$Empty`, `$SectionName` (which has no value), and an unticked `$Checkbox`. That makes it more or less the opposite of @empty, meaning you can use it to do something when a value is present.
-```ruby
+```blade
 @if($Empty)
 	if is false for Empty so this is not executed
 @else
@@ -103,7 +103,7 @@ One of the most reliable tests, @isset will tell you if an attribute exists, and
 @endif
 ```
 **However**, you’ll run into problems with @if when the attribute does not exist: `Error: Undefined variable $Missing` will crash your whole template. Therefore, if you want to perform an action when an attribute has a value, it’s safer to combine @isset and @if:
-```ruby
+```blade
 @isset($Missing) isset is false for Missing so everything within is ignored, and the if below will not throw an error nor be executed
 	@if($Missing)
 		this is displayed if the attribute exists and has a value
@@ -115,11 +115,11 @@ One of the most reliable tests, @isset will tell you if an attribute exists, and
 
 ### Bonus round: default values using the ternary operator
 There is also another trick you can use when you want to revert to a default value when an attribute is empty. Say you have a `ChallengeLevel` attribute with only five possible values ranging from Trivial to Impossible, and you want Trivial to be the default when a user doesn’t specify. The following syntax basically means "Show the value of `$ChallengeLevel` if it’s set, or 'Trivial' if it’s not":
-```ruby
+```blade
 {{$ChallengeLevel ?: "Trivial"}}
 ```
 In many cases, this is way faster than testing each attribute and running different code blocks based on their status. It’s especially convenient if you want to use attributes in calculations and want to avoid running into errors due to missing values, as it lets you define a safety net without a bunch of wordy conditions. For example, the following calculates a Perception score with a default of 0 for each possible bonus involved, all on a single line:
-```ruby
+```blade
 @if ($Perception = ($WisMod ?: 0) + ($PerceptionProficiency ?: 0) + ($PerceptionItemBonus ?: 0))
     Total Perception is: {{$Perception}}
 @endif
@@ -148,14 +148,14 @@ All of those options give you vast possibilities to style things based on their 
 
 ### @if, @elseif, @else, @endif
 When it comes to @if specifically, you can make a simple, one-off check:
-```ruby
+```blade
 @if($var == "This is it")
 	This is the only outcome I care about; nothing happens for any other value
 @endif
 ```
 
 You can respond to two possibilities of a binary state with @else:
-```ruby
+```blade
 @if($Checkbox)
 	Do something if ticked
 @else
@@ -164,7 +164,7 @@ You can respond to two possibilities of a binary state with @else:
 ```
 
 And you can handle an arbitrary number of possible values with @elseif:
-```ruby
+```blade
 @if($class == "Mage")
 	Do something for Mages
 @elseif($class == "Accountant")
@@ -176,7 +176,7 @@ And you can handle an arbitrary number of possible values with @elseif:
 
 ### @switch, @case, @break, @default, @endswitch
 @switch is essentially the same as a series of @if and @elseif written differently. But where @if can test a whole bunch of comparisons at once, @switch tests the value of a single variable (as with `==`) and does something based on what it matches:
-```ruby
+```blade
 @switch($class)
 	@case("Mage")
 		Do something for Mages
@@ -191,7 +191,7 @@ And you can handle an arbitrary number of possible values with @elseif:
 * If a case is matched, the associated code will be executed. If that block ends with `@break`, the rest of the switch will be ignored. But if there is no `@break`, every subsequent case will **also** be executed (until a `@break` happens, at least)!
 * If no case is matched, the optional `@default` block will be executed, if provided.
 * You can write several empty cases in a row to give them a shared block to execute:
-```ruby
+```blade
 @switch($level)
 	@case(1)
 	@case(2)
@@ -215,7 +215,7 @@ And you can handle an arbitrary number of possible values with @elseif:
 1. An expression to execute after each iteration.
 
 Thus, a typical @for loop looks like this:
-```ruby
+```blade
 @for ($i = 0; $i < 10; $i++)
     The current value is {{ $i }}
 @endfor
@@ -223,14 +223,14 @@ Thus, a typical @for loop looks like this:
 Here, an "iterator" (`$i`) is created to keep track of how many times the loop has executed, starting at zero times. `$i < 10` means it runs until `$i` reaches a value of 9, inclusively. And `$i++` increments the value of our tracker by 1 after each iteration. Therefore, the text will be displayed 10 times with an increasing number from 0 to 9. The last iteration will see that `$i` is not lower than 10 and end the loop.
 
 For MATs, @for has very limited uses since we don’t have access to things like sets, collections or arrays to run through and process in a streamlined way – we only have simple predefined variables that contain text or numbers. But for the sake of giving an example, suppose you had an attribute named `RowsToShow` and you wanted to use that to determine how many empty lines to provide for note-taking (suppose you were going to print your template), you could then do:
-```ruby
+```blade
 @for ($i = 0; $i < $RowsToShow; $i++)
     ___________________________________<br />
 @endfor
 ```
 
 Another possible use is if you have attributes with similar names, for example an organization with a fixed number of members specified in attributes `Member1`, `Member2` and so on. You could then use *concatenation* in the variable names to run the same logic on all attributes instead of targeting each one’s name specifically:
-```ruby
+```blade
 @for ($i = 1; $i <= 5; $i++)
     {{ ${"Member".$i} }}<br />
 @endfor
@@ -238,7 +238,7 @@ Another possible use is if you have attributes with similar names, for example a
 Here, the `${}` syntax allows us to combine multiple elements into a single variable name. In this case, we have a string `"Member"` concatenated using the `.` operator with a variable `$i`, resulting in *Member1* through *Member5* as the loop progresses.
 
 For a more complex example: say you wanted to highlight a character’s current level in a list, but also the ones immediately before and after, based on a `Level` attribute. You could print all 20 levels in one @for loop, with an @if condition to give a different CSS class (either "special" or "normal") to the desired levels:
-```ruby
+```blade
 @for ($i = 1; $i <= 20; $i++)
     <span class="
     @if ($i > $Level -2 && $i < $Level + 2) special
@@ -249,7 +249,7 @@ For a more complex example: say you wanted to highlight a character’s current 
 ```
 
 Lastly, you can use the @continue statement, which lets you tell a loop to not do anything on the current iteration, but continue to cycle through. So if we wanted to handle a list kind of like above, but instead show everything _except_ the value of an attribute like `Path`, it could look like this:
-```ruby
+```blade
 <h3>Paths you didn’t take:</h3>
 @for ($i = 1; $i <= 5; $i++)
 	@if ($Path == $i)
@@ -262,7 +262,7 @@ Lastly, you can use the @continue statement, which lets you tell a loop to not d
 
 ### @foreach, @continue, @endforeach
 @foreach is not currently implemented for MATs, but will be a very interesting one that will make it much easier to loop through sets of attributes than with @for. Instead of a single incrementing variable, @foreach iterates over arrays – in other words, it takes a collection of variables and does something for each of them, stopping when there are no more variables to process. Assuming you have a fairly simple template where you want to do roughly the same thing to all attributes, and supposing that we have access to an `$attributes` array which contains pairs of all attribute names and values in the form `$attributes[{name: 'class', value: 'Mage'}, {name: 'level', value: '12'} ...]`, you would be able to iterate through them like so:
-```ruby
+```blade
 @foreach ($attributes as $SingleAttribute)
     <p>The attribute {{ $SingleAttribute->name }} is set to {{ $SingleAttribute->value }}.</p>
 @endforeach
