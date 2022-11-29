@@ -112,14 +112,14 @@ When declaring strings, most examples use double quotes for familiarity and beca
 
 ```blade
 "quotes" => "This is a valid string 'definition'.",
-"quotes" => 'This is a valid string "definition".',
+"quotes" => 'This is a valid string "definition" (but beware of straight apostrophes).',
 "quotes" => `This is a 'valid' string "definition".`,
 ```
 
 To my knowledge, there are very few languages that make use of the backtick on its own, making it the safest to use in most cases.
 
 # Conclusion
-In my opinion, `18n()`’s limitations are too great to be quite usable. Not only does it only handle one part of the experience, it doesn’t do it well due to its lack of flexibility. Even though `$l10n` requires more work in some ways, `18n()`’s tedious management of individual keys can be a strong deterrent in its own right, and this approach allows us to provide a truly localized experience from beginning to end.
+In my opinion, `i18n()`’s limitations are too great to be quite usable. Not only does it only handle one part of the experience, it doesn’t do it well due to its lack of flexibility. Even though `$l10n` requires more work in some ways, `i18n()`’s tedious management of individual keys can be a strong deterrent in its own right, and this approach allows us to provide a truly localized experience from beginning to end.
 
 If this guide helped you, please consider supporting my work with a tip on my Ko-fi page =) I am also sometimes available for [commissions](https://kanka.io/en-US/campaign/132686) to help directly with your templates or CSS.
 
