@@ -15,7 +15,7 @@ Let’s start with a bit of terminology and a summarized comparison of advantage
 | Number of plugins to maintain | One (downside: every time you add or update a locale, every user sees that your plugin was updated, even if it doesn’t concern them). | One per supported locale (downside: duplication of code, which creates more work when updating the core logic or appearance of your plugin). |
 | Completeness of localization | Minimal: Only the content of the actual character sheet is localized; optionally, the plugin’s description can include several languages. Crucially, attribute names are fixed to the original language, which isn’t ideal for end users who don’t speak that language or don’t know the game system’s terminology in languages other than their own. | Complete, or near-complete if preferred: Each plugin can be named and described in its own language, including version/update notes, and you can use attribute names that are specific to that locale if you don’t mind the extra work of adapting them. |
 | Ease of adding and maintaining strings | Cumbersome: You have to create one localization key per text string per language manually in the plugin editing form, and copy-paste each translation provided by your translators one key at a time. | Simple: Localization keys are part of the HTML field, so you only need to type additional lines, and you can prepare them in external software and copy-paste them into the Marketplace in one go. |
-| Valid characters in keys | Double quotes and parentheses are not allowed in keys, so you have to create translations for your own language to use those characters, as described in the [helper page](https://marketplace.kanka.io/helpers/template-html#translating). | Practically no limitation since identifiers are not used as a fallback for your core language; but when it comes to quotation marks, see [Quotation marks in strings](#quotation-marks-in-strings). |
+| Valid characters in keys | Double quotes and parentheses are not allowed in key identifiers, so you have to create translations for your own language to use those characters, as described in the [helper page](https://marketplace.kanka.io/helpers/template-html#translating). They work normally in translations. | Identifiers are not used as a fallback for your core language, so you don’t have to worry about what you put in them as long as they are recognizable.<br />Parentheses are not allowed in either identifiers or translations because of the way Kanka validates the Blade syntax, but there exists a workaround. Quotation marks are allowed, but some care is needed. See [Quotation marks and parentheses in strings](#quotation-marks-and-parentheses-in-strings). |
 | Ease of updating the sheet’s layout or logic | Easy: Your changes instantly apply to all languages. | Repetitive: After updating your core plugin, you need to copy-paste the new code to each variant (making sure not to overwrite the localized strings). |
 | Ability to adapt to the syntax of each language | None: If your text contains attribute values or other variables, there is no good way to position them properly in a sentence across all languages. | Fully capable, usually easily. Requires more work for variables that modify initial attribute values. |
 | Locales supported | Only those offered by Kanka’s language switcher (though you may be able to get new ones added upon request). | Any actual or fictional language you can think of. You can even provide an attribute for users to choose an a per-entity basis. |
@@ -86,7 +86,7 @@ Once you receive the translations, you only need to copy-paste them back into th
 
 # Advanced uses and edge cases
 ## Localizing attribute names
-The example above uses `$character_name` in both language variants. This is easier for you to maintain, but much less convenient for end users. There is a fairly easy way to make things convenient for everyone, though, with just a bit more work for you and your translators. Basically, instead of only localizing strings, you can localize attribute names like so:
+The example above uses `$character_name` in both language variants. This is easier for you to maintain, but much less convenient for end users filling in their attributes. There is a fairly easy way to make things convenient for everyone, though, with just a bit more work for you and your translators. Basically, instead of only localizing strings, you can localize attribute names like so:
 
 ```blade
 @for($character_name = $nom_du_personnage,
@@ -127,7 +127,7 @@ In most cases, you should still be able to find a way to keep all of your locali
 
 This syntax, with a single equal sign, _sets_ the variable’s value instead of comparing it. This is not the intended use of `@if` and does not work when _creating_ arrays, but it serves us well for this. Thus, the above will change the value of `$l10n['thanks']` from that point on, without affecting the rest of the localization array. We then show the value whether or not it was updated. Again, in most scenarios you could avoid this by simply using different localization keys when certain conditions are met, and this is just a trick to get you out of unusual edge cases.
 
-## Quotation marks in strings
+## Quotation marks and parentheses in strings
 When declaring strings, most examples use double quotes for familiarity and because they don’t cause issues with single quotes used as apostrophes. But there are other ways to enclose a string to make double quotes available _inside_ them:
 
 ```blade
@@ -137,6 +137,19 @@ When declaring strings, most examples use double quotes for familiarity and beca
 ```
 
 To my knowledge, there are very few languages that make use of the backtick on its own, making it the safest to use in most cases.
+
+As for parentheses, including them anywhere inside a `@for()` method will result in parts of your code being replaced with `_invalid method_` as a safety measure. However, they are allowed in `@if()`, so you could declare additional keys after your main `@for()` block if necessary:
+
+```blade
+@for($l10n = [
+"thanks" => "Thank you for coming."
+]; 1 < 1;)
+@endfor
+
+@if ($l10n['owner'] = "This character sheet belongs to me ($character_name).") @endif
+```
+
+Just keep in mind that you can only declare one variable at a time using this trick.
 
 # Conclusion
 In my opinion, `i18n()`’s limitations are too great to be quite usable. Not only does it only handle one part of the experience, it doesn’t do it well due to its lack of flexibility. Even though `$l10n` requires more work in some ways, `i18n()`’s tedious management of individual keys can be a strong deterrent in its own right, and this approach allows us to provide a truly localized experience from beginning to end.
