@@ -15,6 +15,7 @@ Let’s start with a bit of terminology and a summarized comparison of advantage
 | Number of plugins to maintain | One (downside: every time you add or update a locale, every user sees that your plugin was updated, even if it doesn’t concern them). | One per supported locale (downside: duplication of code, which creates more work when updating the core logic or appearance of your plugin). |
 | Completeness of localization | Minimal: Only the content of the actual character sheet is localized; optionally, the plugin’s description can include several languages. Crucially, attribute names are fixed to the original language, which isn’t ideal for end users who don’t speak that language or don’t know the game system’s terminology in languages other than their own. | Complete, or near-complete if preferred: Each plugin can be named and described in its own language, including version/update notes, and you can use attribute names that are specific to that locale if you don’t mind the extra work of adapting them. |
 | Ease of adding and maintaining strings | Cumbersome: You have to create one localization key per text string per language manually in the plugin editing form, and copy-paste each translation provided by your translators one key at a time. | Simple: Localization keys are part of the HTML field, so you only need to type additional lines, and you can prepare them in external software and copy-paste them into the Marketplace in one go. |
+| Valid characters in keys | Double quotes and parentheses are not allowed in keys, so you have to create translations for your own language to use those characters, as described in the [helper page](https://marketplace.kanka.io/helpers/template-html#translating). | Practically no limitation, but when it comes to quotation marks, see [Quotation marks in strings](#quotation-marks-in-strings). |
 | Ease of updating the sheet’s layout or logic | Easy: Your changes instantly apply to all languages. | Repetitive: After updating your core plugin, you need to copy-paste the new code to each variant (making sure not to overwrite the localized strings). |
 | Ability to adapt to the syntax of each language | None: If your text contains attribute values or other variables, there is no good way to position them properly in a sentence across all languages. | Fully capable, usually easily. Requires more work for variables that modify initial attribute values. |
 | Locales supported | Only those offered by Kanka’s language switcher (though you may be able to get new ones added upon request). | Any actual or fictional language you can think of. You can even provide an attribute for users to choose an a per-entity basis. |
@@ -105,6 +106,17 @@ Setting all of our localization keys at once at the top of our code makes it cle
 ```
 
 In most cases, you should still be able to find a way to keep all of your localization strings in a single block, and you will only need to be careful not to overwrite it when copy-pasting updated code from your core plugin.
+
+## Quotation marks in strings
+When declaring strings, most examples use double quotes for familiarity and because they don’t cause issues with single quotes used as apostrophes. But there are other ways to enclose a string to make double quotes available _inside_ them:
+
+```blade
+"quotes" => "This is a valid string 'definition'.",
+"quotes" => 'This is a valid string "definition".',
+"quotes" => `This is a 'valid' string "definition".`,
+```
+
+To my knowledge, there are very few languages that make use of the backtick on its own, making it the safest to use in most cases.
 
 # Conclusion
 In my opinion, `18n()`’s limitations are too great to be quite usable. Not only does it only handle one part of the experience, it doesn’t do it well due to its lack of flexibility. Even though `$l10n` requires more work in some ways, `18n()`’s tedious management of individual keys can be a strong deterrent in its own right, and this approach allows us to provide a truly localized experience from beginning to end.
