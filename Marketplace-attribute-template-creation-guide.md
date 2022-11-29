@@ -288,6 +288,6 @@ The exact syntax and possibilities will depend on how it is implemented; hopeful
 # Conclusion
 And that’s about all I have for now! If you have any questions, feel free to ask me on Discord or open an Issue here on Github.
 
-A lot of time and effort went into creating this guide. If it helped you, please consider supporting my work with a tip on my Ko-fi page :) I am also sometimes available for commissions to help directly with your templates or CSS.
+A lot of time and effort went into creating this guide. If it helped you, please consider supporting my work with a tip on my Ko-fi page =) I am also sometimes available for [commissions](https://kanka.io/en-US/campaign/132686) to help directly with your templates or CSS.
 
 [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/K3K6BVTF4)
