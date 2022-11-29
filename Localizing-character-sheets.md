@@ -57,7 +57,18 @@ The first thing to note is that we define our `$l10n` variable in a `@for` block
 
 Each key is defined on its own line, with the unique identifier on the left and the text value on the right. Don’t forget the comma after each key.
 
-On line 2, our string includes a variable, namely the `character_name` attribute. This is a major advantage of the `i18n()` method, where variables have to be outside the strings, so you would need to have one key before and one key after the variable (and this gets worse if you want several variables in the same sentence). Here, you have complete freedom to place the variable where it belongs according to the respective language’s syntax.
+On line 2, our string includes a variable, namely the `character_name` attribute. This is a major advantage over the `i18n()` method, where variables have to be outside the strings, so you would need to have one key before and one key after the variable (and this gets worse if you want several variables in the same sentence). Take this string from Kanka itself for example:
+
+* English: _Used as the image in 0 entities._
+* Hungarian: _0 entitás képeként van használva._
+
+The only way to accommodate both syntaxes with `i18n()` would be to use two keys per string:
+
+```blade
+@i18n('Used as the image in') 0 @i18n('entities.')
+```
+
+But the Hungarian version of the first key would need to be empty, and Kanka does not save keys with empty translations, or containing nothing but spaces. Using `$l10n`, not only can we use a single key for the whole sentence by having the attribute inside of it, but we can place it wherever it needs to go.
 
 One last thing to pay attention to is the actual condition of our `for` loop. We only allow it to run while `1 < 1`, in other words never. There are countless other ways to achieve the same effect, but essentially you just need to make sure you don’t execute a loop needlessly (or worse, indefinitely). Even if it runs 0 times, the declarations in the first parameter, where we set our `$l10n` array, are executed. The third parameter can be left empty since it won’t be executed anyway.
 
@@ -105,7 +116,16 @@ Setting all of our localization keys at once at the top of our code makes it cle
 {!! $l10n['owner'] !!} {{ $l10n['thanks'] }}
 ```
 
-In most cases, you should still be able to find a way to keep all of your localization strings in a single block, and you will only need to be careful not to overwrite it when copy-pasting updated code from your core plugin.
+In most cases, you should still be able to find a way to keep all of your localization strings in a single block, and you will only need to be careful not to overwrite it when copy-pasting updated code from your core plugin. If for any reason you need to change a localization string after its initial definition, you can use a similar trick to update a single key in a simpler `@if()` clause:
+
+```blade
+@if(some complex condition)
+	@if($l10n['thanks'] = "Thank you for leaving.") @endif
+@endif
+{{ $l10n['thanks'] }}
+```
+
+This syntax, with a single equal sign, _sets_ the variable’s value instead of comparing it. This is not the intended use of `@if` and does not work when _creating_ arrays, but it serves us well for this. Thus, the above will change the value of `$l10n['thanks']` from that point on, without affecting the rest of the localization array. We then show the value whether or not it was updated. Again, in most scenarios you could avoid this by simply using different localization keys when certain conditions are met, and this is just a trick to get you out of unusual edge cases.
 
 ## Quotation marks in strings
 When declaring strings, most examples use double quotes for familiarity and because they don’t cause issues with single quotes used as apostrophes. But there are other ways to enclose a string to make double quotes available _inside_ them:
