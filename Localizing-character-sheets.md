@@ -62,10 +62,10 @@ On line 2, our string includes a variable, namely the `character_name` attribute
 * English: _Used as the image in 0 entities._
 * Hungarian: _0 entitás képeként van használva._
 
-The only way to accommodate both syntaxes with `i18n()` would be to use two keys per string:
+Assuming "0" comes from a variable, the only way to accommodate both syntaxes with `i18n()` would be to use two keys per string:
 
 ```blade
-@i18n('Used as the image in') 0 @i18n('entities.')
+@i18n('Used as the image in') $some_attribute @i18n('entities.')
 ```
 
 But the Hungarian version of the first key would need to be empty, and Kanka does not save keys with empty translations, or containing nothing but spaces. Using `$l10n`, not only can we use a single key for the whole sentence by having the attribute inside of it, but we can place it wherever it needs to go.
