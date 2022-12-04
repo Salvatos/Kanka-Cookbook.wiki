@@ -23,6 +23,11 @@ Modifies Spectrum color pickers to offer the user’s selection of preset colors
 
 [https://greasyfork.org/en/scripts/436818-custom-spectrum-palette View script and screenshots]
 
+== Entity Privacy Setting on the Entry Tab ==
+Makes the entity Privacy checkbox visible on both the Entry and Permissions tabs, so you don’t need to leave the main tab to make an entity private, but the setting also appears with the rest of the permission settings.
+
+[https://greasyfork.org/en/scripts/456010-kanka-entity-privacy-setting-on-the-entry-tab View script and screenshot]
+
 == HTML Beautifier for Summernote ==
 This simple script processes the HTML code of your Kanka entries every time you switch to Summernote's code view in order to add line breaks and indentation and make the code more legible.
 
