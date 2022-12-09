@@ -48,12 +48,35 @@ Those variables are used in three ways, or formats:
 1. **Displayed as HTML:** Use this syntax: `{!! $displayName !!}` to display the attribute as formatted HTML. Example: `<em>Italicized</em>` will show _Italicized_.
 1. **Used in Blade statements:** When used inside comparisons, loops, etc., the variable does not need to be wrapped in anything. Example: `@if ($displayName == "Ziggy")...`.
 
+## Meta Variables
+As stated in the [plugin helper page](https://marketplace.kanka.io/helpers/template-html), Kanka provides a few variables about the environment that your MAT can use to make certain decisions when the page is rendered:
+
+| Variable           | Description  | Example value |
+|--------------------|--------------|---------------|
+| $_locale           | The user’s current language setting for Kanka     | "en", with the same format as Kanka URLs, so you can test for an exact match with `@if($_locale == "en")` |
+| $_superboosted     | Whether or not the campaign is superboosted     | "true" or "false", so you can test it with `@if($_superboosted === true)` |
+| $_entity_name      | The entity’s name     | "Zuper Wario" |
+| $_entity_type | The _custom_ type given to the entity  | "Faction leader" – you could test it with `@if` or a `@switch` depending on how many options you support |
+| $_entity_entity_type | The all lowercase type of entity (_not_ the custom Type field)     | "character" or "journal" – you could test it with `@if` or a `@switch` depending on how many options you support |
+| $_tags             | An array of all tags on the entity, with slugs as keys and the full names as values     | `['auburncrown' => 'Auburn Crown', 'accentedtagname' => 'Accënted Täg Nàme']`, so if you know what tag name to expect, you can test it with `@isset($_tags['mytag'])` |
+|**For characters only**:|||
+| $_character_title      | The character’s title     | "Queen of Blades" |
+| $_character_age        | The character’s age       | "25", as a string (not a number!) |
+| $_character_gender     | The character’s gender    | "Female" |
+| $_character_pronouns   | The character’s pronouns  | "She/Her" |
+| $_character_traits     | An array of the character’s traits     | `['Vice' => 'Greed', 'Virtue' => 'Courage']` |
+| $_character_appearances| An array of the character’s appearance entries     | `['Eyes' => 'Grey', 'Height' => '1 meter and 32 inches']` |
+
+Tags in particular could be very useful as configuration options to style your sheet differently if the entity belongs to a certain category, hide or add entire sections that are marked as relevant or not, or even display completely different templates using a single plugin based on tags.
+
+Note that many of these fields are optional and may return a `null` value, so it is safer to test them with `@isset` or `@empty` before doing anything else with them. See [Testing variables](#testing-variables) and what happens when using `@if` on a missing attribute (and in this case, a null variable).
+
 # Working with Blade
 Here are a few more general tips regarding Blade syntax:
 
-* If you have experience with programming languages but not templating engines, keep in mind that you don’t need functions like `echo()` or `print()` to display HTML. Rather, everything that isn’t part of a statement is meant to be printed. HTML is the default, and programming logic the exception.
+* You can write comments in the HTML field that will not show up on the final page, to help you remember what everything does if you come back to edit your MAT months later. The Blade syntax for comments is `{{-- For my eyes only --}}`. HTML comments `<!-- like this -->` will not be saved when you submit the form.
+* If you have experience with programming languages but not templating engines, keep in mind that you don’t need functions like `echo()` or `print()` to display HTML. Rather, everything that isn’t part of a Blade statement is meant to be printed. HTML is the default, and programming logic the exception.
 * Spaces aren’t necessary when displaying variables (i.e. `{{$displayName}}` will work as well as `{{ $displayName }}`), but are necessary before @ statements. For example, `@if(1 == 1)Show this@endif` will fail but `@if(1 == 1)Show this @endif` will work.
-* Though it is listed on the [MAT helper page](https://marketplace.kanka.io/helpers/template-html), the @foreach loop is not currently supported. Back in 2021, Jay mentioned wanting to implement it in 2022, but changes made following the discovery of a vulnerability might make it more difficult to implement.
 
 And now, let’s dive into the various statements available to us.
 
@@ -61,11 +84,11 @@ And now, let’s dive into the various statements available to us.
 Since your MAT will be used by other people and they can edit their entities’ attributes anytime, one important thing you will need to do is ensure the validity of not only attribute values, but the attributes themselves. As developers say, _never trust user input_. What happens if the attribute has been deleted or changed to the wrong type? What if it’s present but empty, and you need its value to proceed? Since you’re not building an actual application that could delete or corrupt anyone’s data, you don’t have to be super diligent about this, but this section explains the problems you can expect and ways to mitigate them.
 
 Below, I will show three ways to test variables and the results they give in different scenarios. To represent these scenarios, we will use the following variables/attribute values:
-* `$Set` is a standard attribute with a value set.
-* `$Empty` is a standard attribute with no value set.
-* `$Missing` is an attribute that doesn’t exist on the entity. Perhaps it was deleted or renamed by a user, or there is a typo in your code, or you simply forgot to create it.
+* `$Set` is a standard, numeric or multiline attribute with a value set.
+* `$Empty` is an attribute with no value set. The program knows it _exists_, but it does not currently have a value.
+* `$Missing` is an attribute that doesn’t exist at all on the entity. Perhaps it was deleted or renamed by a user, or there is a typo in your code, or you simply forgot to create it. Meta variables based on optional fields, like tags or a character’s age, may also fall under this category.
 * `$Checkbox` is a checkbox attribute, which can be on or off.
-* `$SectionName` is a section attribute, and cannot have a value.
+* `$SectionName` is a section attribute, and exists without a value.
 
 Feel free to recreate them in a test entity to reproduce or adapt the examples that follow and see for yourself.
 
@@ -84,27 +107,27 @@ The following table summarizes the results detailed in the next paragraphs:
 ### @isset
 One of the most reliable tests, @isset will tell you if an attribute exists, and will not throw an error otherwise, but doesn’t care whether it has a value. It returns `true` for `$Set`, `$Empty` and `$SectionName`, and `false` for `$Missing`. It also returns `true` for `$Checkbox` regardless of whether it is ticked. So it’s a good choice if you only want to know whether the attribute _exists_ on the entity.
 ```blade
-@isset($Empty) isset is true for Empty @else but false for Missing @endisset
+@isset($Empty) isset is true for $Empty @else but false for $Missing @endisset
 ```
 
 ### @empty
 @empty takes a nearly opposite approach and will give a positive result when an attribute has no value, including if it’s completely absent. It returns `true` for `$Missing`, `$Empty` and `$SectionName` (which has no value), and `false` for `$Set`. It also returns `true` for `$Checkbox` is unticked, or `false` if ticked. Useful when you want to do something when a value is not set, for example display a notice to the user. However, it doesn’t distinguish missing attributes from merely empty values.
 ```blade
-@empty($Missing) empty is true for Missing @else but false for Set @endempty
+@empty($Missing) empty is true for $Missing @else but false for $Set @endempty
 ```
 
 ### @if
 @if can also be used to test variables without its typical "equal to / greater than / lower than" comparison operators, but works a little more implicitly. It only returns `true` for `$Set` and a ticked `$Checkbox`, and `false` for `$Empty`, `$SectionName` (which has no value), and an unticked `$Checkbox`. That makes it more or less the opposite of @empty, meaning you can use it to do something when a value is present.
 ```blade
 @if($Empty)
-	if is false for Empty so this is not executed
+	{{-- @if is false for $Empty so this is not executed --}}
 @else
 	but we can execute this instead
 @endif
 ```
 **However**, you’ll run into problems with @if when the attribute does not exist: `Error: Undefined variable $Missing` will crash your whole template. Therefore, if you want to perform an action when an attribute has a value, it’s safer to combine @isset and @if:
 ```blade
-@isset($Missing) isset is false for Missing so everything within is ignored, and the if below will not throw an error nor be executed
+@isset($Missing) {{-- @isset is false for $Missing so everything within is ignored, and the @if below will not be executed nor throw an error --}}
 	@if($Missing)
 		this is displayed if the attribute exists and has a value
 	@else
@@ -209,10 +232,10 @@ And you can handle an arbitrary number of possible values with @elseif:
 ### @for, @continue, @endfor
 **Warning:** The `@for (` syntax with a space is broken at the time of writing and does not produce a helpful error message. Instead, use `@for(` without a space.
 
-@for is the only type of loop allowed for MATs at the time of writing and basically repeats a set of operations a certain number of times – typically, incrementing a variable to track your progress and determine when to stop. It takes three arguments:
-1. An expression to execute before starting the loop;
-1. A condition that determines whether the current iteration should cause the included code’s execution (if not, the loop ends).
-1. An expression to execute after each iteration.
+@for produces a loop, which means it repeats a set of operations a certain number of times – typically, incrementing a variable to track your progress and determine when to stop. It takes three arguments:
+1. An expression to execute _before_ starting the loop;
+1. A condition that determines whether the current iteration should cause the _included code_’s execution (if not, the loop ends).
+1. An expression to execute _after_ each iteration.
 
 Thus, a typical @for loop looks like this:
 ```blade
@@ -253,21 +276,28 @@ Lastly, you can use the @continue statement, which lets you tell a loop to not d
 <h3>Paths you didn’t take:</h3>
 @for ($i = 1; $i <= 5; $i++)
 	@if ($Path == $i)
+		{{-- When $Path matches our current iteration, everything from this line down is skipped but the loop continues to iterate --}}
 		@continue
-		When Path matches our current iteration, everything from this line down is skipped but the loop continues to iterate
 	@endif
 	<a href...>Click here to see what you are missing out on in Path {{$i}}</a><br />
 @endfor
 ```
 
 ### @foreach, @continue, @endforeach
-@foreach is not currently implemented for MATs, but will be a very interesting one that will make it much easier to loop through sets of attributes than with @for. Instead of a single incrementing variable, @foreach iterates over arrays – in other words, it takes a collection of variables and does something for each of them, stopping when there are no more variables to process. Assuming you have a fairly simple template where you want to do roughly the same thing to all attributes, and supposing that we have access to an `$attributes` array which contains pairs of all attribute names and values in the form `$attributes[{name: 'class', value: 'Mage'}, {name: 'level', value: '12'} ...]`, you would be able to iterate through them like so:
+@foreach was implemented with Kanka 1.37 and makes it easier to loop through discrete sets of attributes than with @for. Instead of relying on a single incrementing variable, @foreach iterates over arrays – in other words, it takes a collection of variables and does something _for each of them_, stopping when there are no more variables to process. Currently, you can use it with the meta variables `$_tags`, `$_character_traits` and `$_character_appearances`. Let’s try a simple example and say we want to display all of the character’s traits in our character sheet. We don’t know their names, nor even how many there are, so `@foreach` is exactly the tool for this job. Since there could be none, we also need to test for that:
 ```blade
-@foreach ($attributes as $SingleAttribute)
-    <p>The attribute {{ $SingleAttribute->name }} is set to {{ $SingleAttribute->value }}.</p>
-@endforeach
+@isset ($_character_traits)
+    @foreach ($_character_traits as $trait => $value)
+        @if ($value == "")
+            @continue
+        @endif
+        <p>The character’s {{ $trait }} is {{ $value }}.</p>
+    @endforeach
+@endisset
 ```
-The exact syntax and possibilities will depend on how it is implemented; hopefully we will be able to either select more specific attributes to iterate through, or use other statements to skip the names or values we don’t want to affect.
+So the way this works, if you look at the parentheses, is that you first state which array you are working with, then define the variable names by which you want to refer to each pair of key: value. It’s good practice to pick names that make it clear what information you are working with, but I could have used anything instead of "trait" and "value".
+
+And just like with `@for`, we can use the `@continue` directive to skip undesirable items. Here, we want to omit traits that have no value but weren’t deleted from the entity. The rest of the code block is only executed if that condition is not met, listing all traits that do have a value.
 
 # Troubleshooting, tips and things of note
 ## Attributes
@@ -281,9 +311,13 @@ The exact syntax and possibilities will depend on how it is implemented; hopeful
 
 ## HTML
 * MATs are subjected to the same HTML and CSS filters as the rest of Kanka. If you try to include tags or properties that are not allowed, they will be automatically removed without any sort of notice and likely break your output. You can find the current whitelists on Kanka’s Github [here](https://github.com/owlchester/kanka/blob/develop/config/purify.php).
-* In addition, there is a filter for the Blade syntax, and if it finds something it doesn’t like, it will rip it out without warning. So **make a backup of your code every time you’re about to save** to avoid using large chunks of it without recourse (and to help you figure what exactly got ripped out so you can try to fix it).
-* Any attributes that you don’t include in the HTML field will not show at all on Attributes pages. This is intentional, so you can use attributes purely for calculations without displaying them. If you don’t see an attribute you think should be there, you probably misspelled its name, or something in your HTML or CSS is hiding it from view.
+* In addition, there is a filter for the Blade syntax, and if it finds something it doesn’t like, it will rip it out without warning. So **make a backup of your code every time you’re about to save** to avoid losing large chunks of it without recourse (and to help you track down what exactly got ripped out so you can try to fix it).
+* Any attributes that you don’t specifically use in the HTML field will not show at all on Attributes pages. This is intentional, so you can use attributes purely for calculations without displaying them. If you don’t see an attribute you think should be there, you probably misspelled its name, or something in your HTML or CSS is hiding it from view.
 * **_Why does my attribute’s value show HTML tags instead of rendering them?_** If you display a Multiline attribute, remember to use this syntax: `{!! $attribute !!}` to render HTML. With the regular brackets-only syntax, even line breaks in the text field will be turned into HTML tags.
+* **_Why does my list keep getting messed up in @for or @foreach blocks?_** This one is caused by the HTML filter, which doesn’t really understand the interaction between HTML and Blade code. If you try to open a list (UL or OL), then make a loop inside it to display each element as a list item (LI), then close the list after the loop, the HTML filter thinks some tags are where they don’t belong and tries to fix them but just makes a mess. I haven’t found a way to properly trick it into doing the right thing, so my two proposed solutions are to either open a completely new list with each iteration and set their margins so that they look like a single list (UL only since you lose an OL’s numbering by doing that), or use paragraphs instead and use CSS `::before` pseudo-elements to give them bullet points.
+
+## See also
+* My [guide to localizing character sheets](https://github.com/Salvatos/Kanka-Cookbook/wiki/Localizing-character-sheets) using either the official `@i18n()` method or my custom approach.
 
 # Conclusion
 And that’s about all I have for now! If you have any questions, feel free to ask me on Discord or open an Issue here on Github.
