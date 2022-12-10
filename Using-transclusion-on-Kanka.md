@@ -14,9 +14,18 @@ Natively, there are only a few parts of Kanka that are made with transclusion in
 The first few don’t need much additional explaining – you simply specify what entity you want to refer to in a dashboard, timeline or map marker and it shows up there. One thing to keep in mind with entity previews on dashboards is that the ability to include pinned attributes opens the door to showing more content than just the entry, since you will see later on that attributes can store quite a bit of information. Moreover, my [Context-Aware Classes](https://marketplace.kanka.io/plugins/31910211-f33b-47b4-8db2-47dfa8dc959e) theme can help you control what parts of an entry you want to actually show depending on whether someone is looking at it from the entity’s page, from a dashboard, etc. and might inspire you to centralize information while showing it differently in various contexts.
 
 # The unique power of abilities
-Abilities deserve a bit more attention due to their ability to refer to their host entity’s attributes by name. For instance, if your Ability says "My eyes are {eye color}", the output will differ on every entity it’s attached to based on _**that entity**_’s attributes. It’s the only entity type that is designed to be subordinate to other entities in this way, and none of the other forms of transclusion we will discuss here share that advantage.
+Abilities deserve a bit more attention due to their ability _(I know)_ to refer to their host entity’s attributes by name. For instance, if your Ability says "My eyes are {eye color}", the output will differ on every entity it’s attached to based on _**that entity**_’s "eye color" attribute. It’s the only entity type that is designed to be subordinate to other entities in this way, and none of the other forms of transclusion we will discuss here share that advantage.
 
-By design, their purpose is to make a common piece of information available in several other places. Typically they are used on characters for things like spells, powers or feats, but they can actually be attached to other entity types as well. You could use them as a rules reminder on relevant Items or Quests, as a shared notepad for a party’s players on their respective characters, as a reminder of important cultural aspects of all Locations in a certain area... And just like with Context-Aware Classes, you can use the tags on each entity to determine whether to show or hide certain parts of the Ability instead of making a different Ability for each case.
+By design, their purpose is to make a common piece of information available in several other places. Typically they are used on characters for things like spells, powers or feats, but they can actually be attached to other entity types as well. You could use them as a rules reminder on relevant Items or Quests, as a shared notepad for a party’s players on their respective characters, as a reminder of important cultural aspects of all Locations in a certain area... And just like with Context-Aware Classes, you can use the tags on each entity and on the Abilities themselves to determine whether to show or hide certain parts of the Ability instead of making a different Ability for each case:
+
+```css
+body.kanka-tag-transylvania .ability[data-tags~="transylvanian-abilities"] {
+    /* Rules for Transylvanian abilities on Transylvanian entities */
+}
+body:not(.kanka-tag-transylvania) .ability[data-tags~="transylvanian-abilities"] {
+    /* Rules for Transylvanian abilities on non-Transylvanian entities */
+}
+```
 
 The only downside is that they can’t be pinned to the main page of an entity, so you kind of have to call them out specifically in either the entry or a pinned link for them to really catch attention. And since pinning links to subpages isn’t really supported, you may prefer to just make a pinned relation linking to the Ability (or another entity type) instead of actually attaching it to the entity, if you don’t need the attribute reference feature.
 
@@ -27,13 +36,13 @@ Now this is where the real fun begins for me. Let’s start simple: if you look 
 
 ![Click an attribute name to copy its mention code](https://user-images.githubusercontent.com/1753500/206795064-6d0d3b3e-b994-415c-9dc5-a0c9c85d553f.png)
 
-Now, the cool thing about this is that the unique mention code can also be used in _other_ entities. If you want to show Bob’s current XP in Alice’s entry, you can do just that. But attributes aren’t just for numbers, right? **Multiline** attributes can have a whole bunch of HTML-formatted content in them. By extension, that means you can pin HTML content to the entity that attribute comes from, but _also_ transclude that information in a bunch of other places, with a single source to keep up to date! I hope I didn’t just blow your mind, because we’re just getting started ;)
+Now, the cool thing about this is that the unique mention code can also be used in _other_ entities. If you want to show Bob’s current XP in Alice’s entry, you can do just that. But attributes aren’t just for numbers, right? **Multiline** attributes can have a whole bunch of HTML-formatted content in them. By extension, that means you can pin HTML content to the entity an attribute comes from, but _also_ transclude that information in a bunch of other places, with a single source to keep up to date! I hope I didn’t just blow your mind, because we’re just getting started ;)
 
 But let’s put attributes aside and look at entity mentions for a bit.
 
-You are probably familiar with the `@entity` style of mention already. You may also be using advanced mentions like `[entity:123|custom link text]`. But did you know that on top of specifying different text, you can set `page` and `field` parameters on advanced mentions? `page` simply changes the link’s URL and is described in [the docs](https://docs.kanka.io/en/latest/features/mentions.html#advanced-mentions), so that’s not what we’re after here. Now, `field` on the other hand can actually change the text of the link dynamically, keeping up to date with any changes you make to the target entity. A few examples given in the docs include `type`, `location`, `gender`, `pronouns`, and `title`. That’s transclusion alright, but not terribly exciting, though it might be fun to keep track of where a character is going without updating that info manually outside its own entity.
+You are probably familiar with the `@entity` style of mention already. You may also be using advanced mentions like `[entity:123|custom link text]`. But did you know that on top of specifying different text, you can set `page` and `field` parameters on advanced mentions? `page` simply changes the link’s URL and is described in [the docs](https://docs.kanka.io/en/latest/features/mentions.html#advanced-mentions), so that’s not what we’re after here. Now, `field` on the other hand can actually change the text of the link dynamically, keeping up to date with any changes you make to the target entity. A few examples given in the docs include `type`, `location` and `title`. That’s transclusion alright, but not terribly exciting, though it might be fun to keep track of where a character is going without updating that info manually outside of its own entity.
 
-If you keep reading the docs, you’ll see another field is available: `entry`. You can actually show the entire main entry of an entity somewhere else! It could be inside another entity’s entry or post, in a map marker, in an... attribute? That’s right! Attributes also parse entity mentions, not just attribute mentions! Remember when I lamented how Abilities can’t be pinned to the main page of an entity? Well now you have the knowledge to pretty much do so:
+If you keep reading the docs, you’ll see another field is available: `entry`. You can actually show the entire main entry of an entity somewhere else! It could be inside another entity’s entry or post, in your dashboard header, in an... attribute? That’s right! Attributes also parse entity mentions, not just attribute mentions! Remember when I lamented how Abilities can’t be pinned to the main page of an entity? Well now you have the knowledge to pretty much do so:
 
 1. Create an entity to act as the primary source for the content you want to repeat across other entities’ sidebars.
 2. Copy that entity’s mention code and paste it in another entity’s attribute, adding the `|field:entry` parameter. For example: `Important Info`: `[entity:1337|field:entry]`.
@@ -41,7 +50,9 @@ If you keep reading the docs, you’ll see another field is available: `entry`. 
 
 ![Entry transclusion in a pinned attribute](https://user-images.githubusercontent.com/1753500/206789132-488a4b94-6515-44ea-81b3-0494df511223.png)
 
-And remember when I said pinning attributes in a dashboard widget means you can show more than just the entry? Turns out you can potentially show a **_lot_** more than that in one widget, from multiple sources! With judicious HTML and CSS, you could design widgets that look very different from the out-of-the-box entry preview.
+And remember when I said that pinning attributes in a dashboard widget means you can show more than just the entry? Turns out you can potentially show a **_lot_** more than that in one widget, from multiple sources! With judicious HTML and CSS, you could design widgets that look very different from the out-of-the-box entry preview. At one point, I even played with a layout that got rid of the entry completely and kept only pinned attributes in a design inspired by Wikipedia infoboxes:
+
+![Infobox widget](https://user-images.githubusercontent.com/1753500/206822657-032f0179-5c7f-4585-9f8f-fb76716b3a0d.png)
 
 # Comparison of transclusion methods
 Now that you know the various ways content can be transcluded, you also need to be aware of the limitations of each approach.
@@ -58,7 +69,7 @@ As you can see, entry mentions are superior in most ways, but I still find that 
 * You can manage several pieces of content under a single entity, without cluttering your campaign with a series of entities that aren’t really meant to be viewed on their own. (You could make the opposite argument that it’s easier to search for master copies by looking up the entity titles, so it’s up to personal preference.) For example, I like the idea of using them to make reminders of small bits of rules like condition or status effects, weapon and armor properties, etc. like in the image below, all stored neatly in a single entity.
 
 ![A reusable tooltip stored in an attribute](https://user-images.githubusercontent.com/1753500/206805894-f948706b-4f4b-423c-bca1-9375b5fae362.png)
-* You can have some content directly in the attribute, plus one or more entry mentions included, essentially giving you two levels of transclusion from a more-or-less unlimited number of sources. By comparison, when you transclude an entry, you only get that one entry.
+* You can have some HTML content directly in the attribute, plus one or more mentions included, and those entries can have entry and attribute mentions of their own, essentially giving you an additional two levels of transclusion from a more-or-less unlimited number of sources (attribute HTML > transcluded entries’ content > entries’ own transclusions). Likewise, you can transclude an entry that transcludes an attribute to get more than just that one entry’s content.
 * And of course, you need attributes to pin content to an entity’s sidebar, so you might as well reuse them elsewhere instead of duplicating content =)
 
 # Conclusion
