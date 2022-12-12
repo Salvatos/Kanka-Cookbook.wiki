@@ -17,7 +17,7 @@ Let’s start with a bit of terminology and a summarized comparison of advantage
 | Ease of adding and maintaining strings | Cumbersome: You have to create one localization key per text string per language manually in the plugin editing form, and copy-paste each translation provided by your translators one key at a time. | Simple: Localization keys are part of the HTML field, so you only need to type additional lines, and you can prepare them in external software and copy-paste them into the Marketplace in one go. |
 | Valid characters in keys | Double and single quotes in key identifiers may need to be escaped with a backslash, as described in the [helper page](https://marketplace.kanka.io/helpers/template-html#translating). They work normally in translations. | Parentheses are not allowed in either identifiers or translations because of the way Kanka validates the Blade syntax, but there exists a workaround. Quotation marks are allowed, but some care is needed. See [Quotation marks and parentheses in strings](#quotation-marks-and-parentheses-in-strings). |
 | Ease of updating the sheet’s layout or logic | Easy: Your changes instantly apply to all languages. | Repetitive: After updating your core plugin, you need to copy-paste the new code to each variant (making sure not to overwrite the localized strings). |
-| Ability to adapt to the syntax of each language | None: If your text contains attribute values or other variables, there is no good way to position them properly in a sentence across all languages.<br />(Should be improved in Kanka 1.37.) | Fully capable, usually easily. Requires more work for variables that modify initial attribute values. |
+| Ability to adapt to the syntax of each language | Possible by passing parameters to the method to include variables, which translators can then position properly in their respective version of a sentence. | Much the same, but with a simpler code syntax (no need to specify parameters to make variables available). |
 | Locales supported | Only those offered by Kanka’s language switcher (though you may be able to get new ones added upon request). | Any actual or fictional language you can think of. You can even provide an attribute for users to choose an a per-entity basis. |
 
 One thing to note, which could be seen as a benefit or a drawback, is that plugins localized with `i18n()` will switch their language based on each visitor’s current language setting. `$l10n`, on the other hand, is set to a specific language. Since attribute values are also monolingual anyway, I expect the latter to make more sense in the vast majority of campaigns. If you run a campaign in multiple languages, you would need to install different plugin versions, but in doing so you would still get the benefit of localized attribute names, if provided by the plugin maintainer.
@@ -57,18 +57,10 @@ The first thing to note is that we define our `$l10n` variable in a `@for` block
 
 Each key is defined on its own line, with the unique identifier on the left and the text value on the right. Don’t forget the comma after each key.
 
-On line 2, our string includes a variable, namely the `character_name` attribute. This is a major advantage over the `i18n()` method, where variables have to be outside the strings, so you would need to have one key before and one key after the variable (and this gets worse if you want several variables in the same sentence). Take this string from Kanka itself for example:
-
-* English: _Used as the image in 0 entities._
-* Hungarian: _0 entitás képeként van használva._
-
-Assuming "0" comes from a variable, the only way to accommodate both syntaxes with `i18n()` would be to use two keys per string:
-
+On line 2, our string includes a variable, namely the `character_name` attribute. This is all you need to do to show a variable in a string, compared to the `i18n()` method which would require you to write something like this:
 ```blade
-@i18n('Used as the image in') $some_attribute @i18n('entities.')
+@i18n("This character sheet belongs to :character_name.", ['character_name' => $character_name])
 ```
-
-But the Hungarian version of the first key would need to be empty, and Kanka does not save keys with empty translations, or containing nothing but spaces. Using `$l10n`, not only can we use a single key for the whole sentence by having the attribute inside of it, but we can place it wherever it needs to go.
 
 One last thing to pay attention to is the actual condition of our `for` loop. We only allow it to run while `1 < 1`, in other words never. There are countless other ways to achieve the same effect, but essentially you just need to make sure you don’t execute a loop needlessly (or worse, indefinitely). Even if it runs 0 times, the declarations in the first parameter, where we set our `$l10n` array, are executed. The third parameter can be left empty since it won’t be executed anyway.
 
@@ -149,10 +141,10 @@ As for parentheses, including them anywhere inside a `@for()` method will result
 @if ($l10n['owner'] = "This character sheet belongs to me ($character_name).") @endif
 ```
 
-Just keep in mind that you can only declare one variable at a time using this trick.
+Just keep in mind that you can only declare one variable at a time using `@if()`.
 
 # Conclusion
-In my opinion, `i18n()`’s limitations are too great to be quite usable. Not only does it only handle one part of the experience, it doesn’t do it well due to its lack of flexibility. Even though `$l10n` requires more work in some ways, `i18n()`’s tedious management of individual keys can be a strong deterrent in its own right, and this approach allows us to provide a truly localized experience from beginning to end.
+For me, `i18n()` is still too limited to use it for anything but small, simple plugins. Mainly because it only localizes one part of the experience of using character sheets, but also because I find it tedious to create and handle individual keys in a form, then copy-paste in each translated string individually, instead of just typing them out in the code and copy-pasting in bulk. There’s no doubt that `$l10n`’s thoroughness comes at the price of extra work in other areas, so it’s up to you to pick what works best for you!
 
 If this guide helped you, please consider supporting my work with a tip on my Ko-fi page =) I am also sometimes available for [commissions](https://kanka.io/en-US/campaign/132686) to help directly with your templates or CSS.
 
