@@ -144,7 +144,7 @@ As for parentheses, including them anywhere inside a `@for()` method will result
 Just keep in mind that you can only declare one variable at a time using `@if()`.
 
 # Conclusion
-For me, `i18n()` is still too limited to use it for anything but small, simple plugins. Mainly because it only localizes one part of the experience of using character sheets, but also because I find it tedious to create and handle individual keys in a form, then copy-paste in each translated string individually, instead of just typing them out in the code and copy-pasting in bulk. There’s no doubt that `$l10n`’s thoroughness comes at the price of extra work in other areas, so it’s up to you to pick what works best for you!
+For me, `i18n()` is still too limited to use it for anything but small, simple plugins. Mainly because it only localizes one part of the experience of using character sheets, but also because I find it tedious to create and handle individual keys in a form, then copy-paste each translated string into it individually, instead of just typing them out in the code and copy-pasting in bulk. There’s no doubt that `$l10n`’s thoroughness comes at the price of extra work in other areas, so it’s up to you to pick what works best for you!
 
 If this guide helped you, please consider supporting my work with a tip on my Ko-fi page =) I am also sometimes available for [commissions](https://kanka.io/en-US/campaign/132686) to help directly with your templates or CSS.
 
