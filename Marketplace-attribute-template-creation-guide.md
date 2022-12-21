@@ -302,6 +302,7 @@ And just like with `@for`, we can use the `@continue` directive to skip undesira
 # Troubleshooting, tips and things of note
 ## Attributes
 * Pay attention to the naming limitations listed on the [MAT helper page](https://marketplace.kanka.io/helpers/template-html) to avoid errors, especially when it comes to special characters, spaces and capital letters. That page also explains how to deal with numeric attributes with limited ranges of values and the live editing feature, which are themselves explained in the [attribute documentation](https://docs.kanka.io/en/latest/features/attributes.html), so I won’t go over those in this guide.
+* One thing the helper page actually gets partly wrong is spaces in attribute names. You _can_ use them just fine in the attributes themselves, as long as you omit them in Blade code. So for example, you would refer to `{Attribute one}` as `$Attributeone`. So you can have more human-readable attribute names in your templates!
 * You should avoid using "name" as an attribute name, since it is currently bugged and will show the name of the last attribute in the entity (typically `_layout`, which is automatically added by the MAT) rather than the value of your "name" attribute.
 
 ## CSS
