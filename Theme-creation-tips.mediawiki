@@ -22,13 +22,13 @@ At the time of writing, the Marketplace is a fairly recent addition to Kanka and
 
 == @import rules ==
 
-It is often desirable to use custom fonts in campaign CSS and themes, and the only way to add fonts that aren't already installed on Kanka is by using [https://www.w3schools.com/csSref/pr_import_rule.asp @import rules] to request fonts from services such as Google Fonts. However, @import rules only work when they are placed at the top of a stylesheet (comments notwithstanding).
+It is often desirable to use custom fonts in campaign CSS and themes, and the best way to add fonts that aren't already installed on Kanka is by using [https://www.w3schools.com/csSref/pr_import_rule.asp @import rules] to request fonts from services such as Google Fonts. However, @import rules only work when they are placed at the top of a stylesheet (comments notwithstanding):
 
 {|
 |-
-! Valid
-! Valid
-! Invalid
+! Valid ✅
+! Valid ✅
+! Invalid ❌
 |-
 |
 ```css
@@ -48,10 +48,10 @@ body { ... }
 ```
 |}
 
-This creates a problem for Marketplace themes because even if you take care to place @import rules at the top of ''your'' theme, all themes use a single stylesheet (<code>campaign_plugin.styles</code>). Therefore, if your theme is not the first added to that stylesheet, your @import declarations will be invalid and users will not see your intended fonts. As of Kanka v1.14, the only workaround is to ask users, in your theme description, to manually add any necessary @import rules at the top of their campaign CSS.
+Since all Marketplace themes share a single stylesheet (<code>campaign_plugin.styles</code>), you should place your @import rules in the '''Font Rules''' field, as described in [https://docs.kanka.io/en/latest/marketplace/marketplace.html#theme-fields the docs]. @import rules from all themes are moved to the top of the stylesheet as long as they are correctly specified this way.
 
 == Adapt to each campaign’s or user’s base theme ==
-Since 1.17, the <code><body></code> tag contains a <code>data-theme</code> attribute that can be referenced in your selectors to make some assumptions about the end user’s overall color scheme. For example, you might want to use a darker background image on Dark and Midnight.
+Since 1.17, the <code><body></code> tag contains a <code>data-theme</code> attribute that can be referenced in your selectors to make some assumptions about the end user’s overall color scheme. For example, you might want to use a darker background image on Dark and Midnight. This attribute is not present on the Default theme.
 
 This version also introduced a set of [https://developer.mozilla.org/en-US/docs/Web/CSS/Using_CSS_custom_properties CSS custom properties] that you can use directly in your themes to integrate seamlessly into the user’s base theme and any other campaign CSS or active Marketplace theme. For example, the official Dark theme sets <code>--theme-main-text: #A4A4A4;</code>. If you need to explicitly set text color for an element of your theme, instead of picking one and hoping it works on as many themes as possible, you can use <code>color: var(--theme-main-text);</code> and it will pick up the active theme’s main text color.
 
