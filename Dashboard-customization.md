@@ -134,22 +134,16 @@ All widgets have the `div.widget` class and an additional class based on their t
       <td>div.panel.panel-default.widget-render</td>
     </tr>
     <tr>
-      <td><strong>Entity list</strong></td>
+      <td><strong>Entity list (unmentioned or recently modified)</strong></td>
       <td>div.widget.widget-recent</td>
       <td>&gt;</td>
-      <td>div.panel.panel-default</td>
+      <td>div.panel.panel-default > div.panel-body.widget-recent-list</td>
     </tr>
     <tr>
-      <td><strong>Entity list (recently modified)</strong></td>
+      <td><strong>Entity list (single entity preview)</strong></td>
       <td>div.widget.widget-recent</td>
       <td>&gt;</td>
-      <td>div.panel.panel-default</td>
-    </tr>
-    <tr>
-      <td><strong>Entity list (unmentioned)</strong></td>
-      <td>div.widget.widget-recent</td>
-      <td>&gt;</td>
-      <td>div.panel.panel-default</td>
+      <td>div.panel.panel-default > div.panel-body.widget-recent-body</td>
     </tr>
     <tr>
       <td><strong>Text header</strong></td>
@@ -223,7 +217,7 @@ On entity previews that are set to use the entity’s image or header image (and
 
 ### No heading
 
-On map entity previews, `div.panel-title` is completely absent, so workarounds are required for users wanting to add a title to those widgets. See <todo>
+On map entity previews, `div.panel-title` is completely absent, so workarounds are required for users wanting to add a title to those widgets. See [example below](#add-a-title-to-a-map-widget).
 
 ### Entity preview body (full)
 
@@ -272,7 +266,7 @@ On entities that are short enough to need less than 200px height, `.panel-body`�
 ```
 
 ### Entity preview body (pinned relations or attributes or group members)
-The **Advanced** tab of widget settings allows you to include pinned relations or attributes in the preview, and Family or Organization members. Doing so adds corresponding divs under the entity content, which allows you to style and position these blocks creatively independently from the rest of the content (todo: add example from my adventure log):
+The **Advanced** tab of widget settings allows you to include pinned relations or attributes in the preview, and Family or Organization members. Doing so adds corresponding divs under the entity content, which allows you to style and position these blocks creatively independently from the rest of the content (_see [below](#pinned-relations-as-a-sidebar) for an example_):
 
 ```html
 <div class="entity-content">
@@ -435,7 +429,7 @@ Map previews are too complex to be explored in detail here, but `.panel-body` co
 ```
 
 ### Header
-Headers are simply a heading in a div, optionally wrapped in an anchor if a target entity is provided. This allows some formatting control over the heading’s text, which is very plain by default. It’s worth noting that header width can be set just like other widgets, so you can get creative with side-by-side blocks.
+Headers are simply a heading in a div, optionally wrapped in an anchor if a target entity is provided. These two (or three) layers allow some flexibility regarding borders, backgrounds and padding, in addition to formatting the text, which is very plain by default. It’s worth noting that a header’s width can be set just like other widgets, so you can get creative with side-by-side blocks. Though for more complex blocks, it may be easier to use an entity preview and hide its header, relying solely on the entry’s content for your layout.
 
 ```html
 <div class="widget widget-header">
@@ -445,11 +439,94 @@ Headers are simply a heading in a div, optionally wrapped in an anchor if a targ
 </div>
 ```
 
+## Widget customization examples
+
+### Pinned relations as a sidebar
+
+Here is a simple bit of CSS I use on my session log (_Entity list widget, in preview mode showing the latest Journal_) to turn pinned relations into a sidebar, similar to pins on the entity itself. I use it to show the session’s participating player characters, along with a link to the previous session log. Additional styling can be used, but I am only showing the positioning and spacing properties below to get you started.
+
+![Session log with pinned relations as sidebar](https://user-images.githubusercontent.com/1753500/213296859-aaeb16f3-6cb3-45e3-b484-092391bdc431.png)
+
+```css
+/* Turn the content area into a 2-column grid */
+#widget-preview-body-52696 {
+	margin-top: 15px;
+	display: grid;
+	grid-template-columns: auto minmax(200px, 20%);
+}
+/* Justify entity-content for a cleaner look and
+   add margin between the two columns */
+#widget-preview-body-52696 .entity-content {
+	text-align: justify;
+	margin-right: 10px;
+}
+/* Make a cleaner separation between relation names and items */
+#widget-preview-body-52696 .pinned-relation strong {
+	display: block;
+}
+#widget-preview-body-52696 .pinned-relation .pull-right {
+	text-align: right;
+}
+```
+
+### Add a title to a map widget
+For those wanting symmetrical widgets, the absence of a header on map previews can be pretty annoying. Although we can’t create a link to the entity, we can at least fake a title using a pseudo-element. Here is an example for an unmodified campaign using the Default style:
+
+```css
+/* Put the name in a ::before pseudo-element,
+   reusing styles from .panel-heading and .panel-title */
+#dashboard-widget-44291 .panel-body::before {
+	content: "Arcadie";
+	display: block;
+	padding: 10px 15px;
+	font-size: 12pt;
+	border-bottom: 1px solid #d3e0e9b5;
+	border-top-left-radius: 3px;
+	border-top-right-radius: 3px;
+}
+```
+
+![Pseudo map widget header](https://user-images.githubusercontent.com/1753500/213302825-219a0930-3079-413d-b49b-3a383b31b13e.png)
+
+And one tailored to my [Default Widget Banner](https://marketplace.kanka.io/plugins/7bc70863-7536-47c3-84bc-c6249b35206f) theme:
+
+```css
+/* Mimic Default Banner on a map widget */
+#dashboard-widget-44291 .panel-body::before {
+	content: "Arcadie";
+	padding: 30px 20px;
+	display: inline-block;
+	width: 100%;
+	font-size: 18px;
+	color: #fff;
+	text-shadow: rgba(0,0,0,.9) 0 1px 4px;
+	background-image: var(--default-banner-100p);
+	background-size: cover;
+	background-repeat: no-repeat;
+	background-position: 50% 10%;
+	border-bottom: 1px solid #d3e0e9b5;
+	border-top-left-radius: 3px;
+	border-top-right-radius: 3px;
+}
+```
+
+![Pseudo map widget banner header](https://user-images.githubusercontent.com/1753500/213302407-4cd91880-99e8-4063-8e40-ce22cca6f9e3.png)
+
+### Custom map preview height
+
+Fairly often, I get people asking how to make maps taller on the dashboard since the default size isn’t really suited to map visualization. Fortunately, that’s a very easy fix as long as you use `!important` to override the inline height definition:
+
+```css
+.map-dashboard {
+	height: 400px !important;
+}
+```
+
 # Custom dashboards
 
 As of Kanka 0.48, you can create additional dashboards that can be targeted via a class on the body tag, `.dashboard-(id)`. Note that the default dashboard is not identified by a class as of v1.39, so you have to resort to something like `body:not([class*="dashboard-"]) #campaign-dashboard {...}` to target it while excluding your custom dashboards, or `body:not(.dashboard-2):not(.dashboard-3) #campaign-dashboard {...}` to exclude specific ones.
 
-On custom dashboards, the Campaign Header is optional and can be styled in a specific way for each dashboard ([see example below](#displaying-a-unique-campaign-header-on-custom-dashboards)).
+On custom dashboards, the Campaign Header is optional and can be styled in a specific way for each dashboard.
 
 ## Displaying a unique Campaign Header on custom dashboards
 As mentioned earlier, custom dashboards let you choose whether or not to display the Campaign Header. Repeating the Campaign Header there may seem a little boring or unnecessary, but you may still want to include it for the dashboard switcher and banner image, for instance. Since custom dashboards have a unique id, we can use it creatively to insert more customized content in this special, full-width section, following a few (admittedly convoluted) steps.
