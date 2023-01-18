@@ -1,28 +1,14 @@
 This article mainly describes the HTML structure of Kanka dashboards and offers some guidance and tips about customizing it. Since most widget types have small differences in their markup, it can also help you plan ahead without having to create demos for each type and examine them on a live page.
 
-The campaign dashboard consists of two distinct areas: the campaign header at the top (`div.campaign-header`) and the content area (`section.content`), the latter containing rows of dashboard widgets (`div.row`). There is also a final row at the bottom that holds the Dashboard Settings button. Here is a general overview of the page’s HTML structure:
+## Layout
+
+Before we dive into the various widget types, it’s important to know how the dashboard is laid out. It consists of two distinct areas: the campaign header at the top (`div.campaign-header`) and the content area (`section.content`), the latter containing rows of dashboard widgets (`div.row`). There is also a final row at the bottom that holds the Dashboard Settings button. Here is a general overview of the page’s HTML structure:
 
 ```html
 <div class="content-wrapper" id="campaign-dashboard" style="min-height: 240.967px;">
   <!-- Campaign header begins -->
   <div class="campaign-header campaign-imaged-header" style="background-image: url(https://images.kanka.io/user/....jpg)  ">
-    <div class="campaign-header-content">
-      <div class="campaign-content">
-        <div class="campaign-head">
-          <a href="https://kanka.io/en-US/campaign/.../campaigns/..." title="Campaign Name" class="campaign-title"> Campaign Name </a>
-          <div class="action-bar">
-            <!-- Follow button, if not looking at your own campaign -->
-            <button id="campaign-follow" ...>
-              <i class="fa-solid fa-star"></i> <span id="campaign-follow-text">Stop following</span>
-            </button>
-            <!-- Dropdown links to other dashboards and various settings -->
-          </div>
-        </div>
-        <div class="preview">
-          <!-- Contains the excerpt set in the campaign’s general Dashboard settings -->
-        </div>
-      </div>
-    </div>
+    /* See Campaign Header section below for full markup */
   </div>
   <!-- Widget section begins -->
   <section class="content">
@@ -30,6 +16,7 @@ The campaign dashboard consists of two distinct areas: the campaign header at th
       <div class="row">
         <!-- Rows of widgets -->
       </div>
+      ...
     </div>
     <!-- Extra row for Settings button -->
     <div class="row margin-top">
@@ -42,23 +29,7 @@ The campaign dashboard consists of two distinct areas: the campaign header at th
 </div>
 ```
 
-# Campaign Header
-
-The campaign header is mandatory on the default dashboard, and optional on additional dashboards. The top section of the page (`div.campaign-content`) contains the campaign title (`a.campaign-title`), and an introduction text (`div.preview`) that is set in the campaign’s settings under the **Dashboard** tab. On someone else’s campaign, `div.action-bar` contains a link to follow/unfollow the campaign. Users with sufficient access rights also see a dropdown menu there that leads to other dashboards and various options.
-
-Even on non-boosted campaigns, a header image can be set as a backdrop to this entire area. If set, `div.campaign-header` gains the `.campaign-imaged-header` class, which means you can not only control the background’s display, but also style any child element of `div.campaign-header` based on the presence or absence of a cover image. For example, you could control the padding of `div.preview` based on the presence or absence of an image with `.campaign-imaged-header .preview {...}` and `.campaign-header:not(.campaign-imaged-header) .preview {...}` respectively.
-
-# Widgets
-
-Widgets come in a variety of types and sizes, each with dedicated classes that allow us to create specific rules based on both their content and their dimensions. Since Kanka 1.22, you can also give individual widgets custom CSS classes from their **Advanced** tab, which can greatly simplify your selectors compared to using the size- and type-related classes as described below. For example, you could have a "blue-widget" class that gives those widgets a blue background. However, since some widget types have different HTML structures (detailed below), not all customizations will work across multiple types without some effort.
-
-![Widget settings, Advanced tab](https://user-images.githubusercontent.com/1753500/213088599-e7f04e12-8eeb-4b9f-90ee-12ee8dccbbc7.png)
-
-Additionally, each widget has a unique ID in the form of `dashboard-widget-12345` which you can find by inspecting the container, so you can design a very precise layout and give any single widget a distinct look. Of course, with the ability to add custom classes via the interface, you could also assign each widget a unique class instead of looking up the ID assigned by Kanka.
-
-## Layout
-
-Before we dive into the various widget types, it’s important to know how the dashboard is laid out. Widgets are placed on rows (`div#campaign-dashboard > section.content > div.row`) that can contain from 1 to 4 widgets. Their positions can be set in the **Dashboard Settings** page via drag-and-drop. To accommodate for the various possible widths, each row is broken down into up to 12 virtual columns, and widgets occupy a certain number of columns based on their defined width. For example, a 100%-width widget occupies all 12 columns via the class `div.col-md-12`, while a 50%-width widget occupies 6 columns via `div.col-md-6`. Therefore, you can target all widgets of a given format with a rule such as `.col-md-12 > .widget {...}`.
+Widgets are placed on rows (`section.content > div.row`) that can contain from 1 to 4 widgets. Their positions can be set in the **Dashboard Settings** page via drag-and-drop. To accommodate for the various possible widths, each row is broken down into 12 virtual columns, and widgets occupy a certain number of columns based on their defined width. For example, a 100%-width widget occupies all 12 columns via the class `div.col-md-12`, while a 50%-width widget occupies 6 columns via `div.col-md-6`. Therefore, you can target all widgets of a given format with a rule such as `.col-md-12 > .widget {...}`.
 
 The following table shows each available widget size by name, percentage and class.
 
@@ -94,7 +65,45 @@ The following table shows each available widget size by name, percentage and cla
   </tbody>
 </table>
 
-It’s worth noting that those classes are ultimately used in CSS to determine the percentage of available width used (e.g. `.col-md-12 { width: 100%; }`). You can therefore easily change the relative width of those classes. For example, a simple `.dashboard-widgets .col-md-12 { width: 80%; }` would make all of your "Full" widgets use only 80% of available width, leaving a heavy margin on the sides.
+It’s worth noting that those classes are ultimately used in CSS to determine the percentage of available width used (e.g. `.col-md-12 { width: 100%; }`). You can therefore easily change the relative width of those classes. For example, a simple `.dashboard-widgets .col-md-12 { width: 80%; }` would make all of your "Full" widgets use only 80% of available width, leaving a heavy margin on the sides. Just keep in mind that this virtual column class system is used throughout Kanka, so make sure that your selectors are specific enough.
+
+# Campaign Header
+
+The campaign header is mandatory on the default dashboard, and optional on additional dashboards. The various containers control the background image for the whole section, the background for the campaign presentation, the campaign’s title and the introduction text set in the campaign’s settings under the **Dashboard** tab. On someone else’s campaign, `div.action-bar` contains a link to follow/unfollow the campaign. Users with sufficient access rights also see a dropdown menu there that leads to other dashboards and various options.
+
+```html
+  <div class="campaign-header campaign-imaged-header" style="background-image: url(https://images.kanka.io/user/....jpg)  ">
+    <div class="campaign-header-content">
+      <div class="campaign-content">
+        <div class="campaign-head">
+          <a href="https://kanka.io/en-US/campaign/.../campaigns/..." title="Campaign Name" class="campaign-title"> Campaign Name </a>
+          <div class="action-bar">
+            <!-- Follow button, if not looking at your own campaign -->
+            <button id="campaign-follow" ...>
+              <i class="fa-solid fa-star"></i> <span id="campaign-follow-text">Stop following</span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-right">
+              <!-- Dropdown links to other dashboards and various settings -->
+            </ul>
+          </div>
+        </div>
+        <div class="preview">
+          <!-- Contains the excerpt set in the campaign’s general Dashboard settings -->
+        </div>
+      </div>
+    </div>
+  </div>
+```
+
+Even on non-boosted campaigns, a header image can be set as a backdrop to this entire area. If set, `div.campaign-header` gains the `.campaign-imaged-header` class, which means you can not only control the background’s display, but also style any child element of `div.campaign-header` based on the presence or absence of a cover image. For example, you could control the padding of `div.preview` based on the presence or absence of an image with `.campaign-imaged-header .preview {...}` and `.campaign-header:not(.campaign-imaged-header) .preview {...}` respectively.
+
+# Widgets
+
+Widgets come in a variety of types and sizes, each with dedicated classes that allow us to create specific rules based on both their content and their dimensions. Since Kanka 1.22, you can also give individual widgets custom CSS classes from their **Advanced** tab, which can greatly simplify your selectors compared to using the size- and type-related classes as described below. For example, you could have a "blue-widget" class that gives those widgets a blue background. However, since some widget types have different HTML structures (detailed below), not all customizations will work across multiple types without some effort.
+
+![Widget settings, Advanced tab](https://user-images.githubusercontent.com/1753500/213088599-e7f04e12-8eeb-4b9f-90ee-12ee8dccbbc7.png)
+
+Additionally, each widget has a unique ID in the form of `dashboard-widget-12345` which you can find by inspecting the container, so you can design a very precise layout and give any single widget a distinct look. Of course, with the ability to add custom classes via the interface, you could also assign each widget a unique class instead of looking up the ID assigned by Kanka.
 
 ## Widget types
 
@@ -134,7 +143,7 @@ All widgets have the `div.widget` class and an additional class based on their t
       <td>div.panel.panel-default.widget-render</td>
     </tr>
     <tr>
-      <td><strong>Entity list (unmentioned or recently modified)</strong></td>
+      <td><strong>Entity list (including unmentioned or recently modified)</strong></td>
       <td>div.widget.widget-recent</td>
       <td>&gt;</td>
       <td>div.panel.panel-default > div.panel-body.widget-recent-list</td>
@@ -179,7 +188,7 @@ This gives us the flexibility to precisely target any combination of types and f
 
 ## Widget structure
 
-All widgets except text headers and map previews uses a similar content structure: a `div.col-md-` specifying the width, a `div.widget` with classes specific to the type of widget, a `div.panel` with the widget’s unique ID and classes specific to its type, and typically a combination of `div.panel-heading` and `div.panel-body`. The heading and body are structured according to a few different models which are detailed below. Those models are named only for convenience; they are not designated as such in Kanka.
+All widgets except text headers and map previews use a similar content structure: a `div.col-md-` specifying the width, a `div.widget` with classes specific to the type of widget, a `div.panel` with the widget’s unique ID and classes specific to its type, and typically a combination of `div.panel-heading` and `div.panel-body`. The heading and body are structured according to a few different models which are detailed below.
 
 ### Simple heading
 
@@ -188,7 +197,8 @@ The simplest heading is used on list widgets such as Unmentioned entities and Re
 ```html
 <!-- List widget - no link -->
 <div class="panel-heading">
-  <h3 class="panel-title"> Entity or widget name <span class="pull-right">
+  <h3 class="panel-title"> Entity or widget name
+    <span class="pull-right">
       <span class="label label-tag-bubble color-tag label-default" title=""></span>
     </span>
   </h3>
@@ -265,7 +275,9 @@ On entities that are short enough to need less than 200px height, `.panel-body`�
 </div>
 ```
 
-### Entity preview body (pinned relations or attributes or group members)
+This could for instance allow you to force a minimum height on short entities: `div[data-toggle="preview"]:not(.pinned-entity) { min-height: ... }`.
+
+### Entity preview body (pinned relations or attributes, or group members)
 The **Advanced** tab of widget settings allows you to include pinned relations or attributes in the preview, and Family or Organization members. Doing so adds corresponding divs under the entity content, which allows you to style and position these blocks creatively independently from the rest of the content (_see [below](#pinned-relations-as-a-sidebar) for an example_):
 
 ```html
@@ -364,10 +376,13 @@ For calendars, `.panel-body` has a few main parts. The first `div.widget-loading
 
 ```html
 <div class="panel-body" id="widget-body-238212">
+  /* Loading spinner */
   <div class="widget-loading text-center" style="display: none;">
     <i class="fa-solid fa-spin fa-spinner fa-4x"></i>
   </div>
+  /* Actual content */
   <div class="widget-body" style="">
+    /* Current date block */
     <div class="current-date" id="widget-date-238212">
       <a href="#" class="widget-calendar-switch" data-url="https://kanka.io/en-US/campaign/.../dashboard/widgets/calendar/.../sub" data-widget="238212">
         <i class="fa-solid fa-chevron-circle-left" data-toggle="tooltip" title="" data-original-title="Change date to previous day"></i>
@@ -377,7 +392,9 @@ For calendars, `.panel-body` has a few main parts. The first `div.widget-loading
         <i class="fa-solid fa-chevron-circle-right" data-toggle="tooltip" title="" data-original-title="Change date to next day"></i>
       </a>
     </div>
+    /* Reminders block */
     <div class="row">
+    /* Recent reminders */
       <div class="col-md-12 col-lg-6">
         <h4> Previous <a href="//docs.kanka.io/en/latest/guides/dashboard.html#known-limitations" target="_blank">
             <i class="fa-solid fa-question-circle" data-toggle="tooltip" title="" data-original-title="Why are these reminders being shown?"></i>
@@ -393,6 +410,7 @@ For calendars, `.panel-body` has a few main parts. The first `div.widget-loading
           /* More reminders... */
         </ul>
       </div>
+    /* Upcoming reminders */
       <div class="col-lg-6 col-md-12">
         <h4> Upcoming <a href="//docs.kanka.io/en/latest/guides/dashboard.html#known-limitations" target="_blank">
             <i class="fa-solid fa-question-circle" data-toggle="tooltip" title="" data-original-title="Why are these reminders being shown?"></i>
@@ -428,8 +446,8 @@ Map previews are too complex to be explored in detail here, but `.panel-body` co
 </div>
 ```
 
-### Header
-Headers are simply a heading in a div, optionally wrapped in an anchor if a target entity is provided. These two (or three) layers allow some flexibility regarding borders, backgrounds and padding, in addition to formatting the text, which is very plain by default. It’s worth noting that a header’s width can be set just like other widgets, so you can get creative with side-by-side blocks. Though for more complex blocks, it may be easier to use an entity preview and hide its header, relying solely on the entry’s content for your layout.
+### Text header
+Text headers are simply a heading (your choice from h1 to h6), optionally wrapped in an anchor if a target entity is provided. These two (or three) layers allow some flexibility regarding borders, backgrounds and padding, in addition to formatting the text, which is very plain by default.
 
 ```html
 <div class="widget widget-header">
@@ -438,6 +456,8 @@ Headers are simply a heading in a div, optionally wrapped in an anchor if a targ
   </a>
 </div>
 ```
+
+It’s worth noting that a header’s width can be set just like other widgets, so you can get creative with side-by-side blocks. Though for more complex designs, it may be easier to use an entity preview and hide its header, relying solely on the entry’s content for your layout.
 
 ## Widget customization examples
 
