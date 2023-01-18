@@ -1,6 +1,6 @@
 This article mainly describes the HTML structure of Kanka dashboards and offers some guidance and tips about customizing it. Since most widget types have small differences in their markup, it can also help you plan ahead without having to create demos for each type and examine them on a live page.
 
-## Layout
+# Layout
 
 Before we dive into the various widget types, it’s important to know how the dashboard is laid out. It consists of two distinct areas: the campaign header at the top (`div.campaign-header`) and the content area (`section.content`), the latter containing rows of dashboard widgets (`div.row`). There is also a final row at the bottom that holds the Dashboard Settings button. Here is a general overview of the page’s HTML structure:
 
@@ -67,7 +67,7 @@ The following table shows each available widget size by name, percentage and cla
 
 It’s worth noting that those classes are ultimately used in CSS to determine the percentage of available width used (e.g. `.col-md-12 { width: 100%; }`). You can therefore easily change the relative width of those classes. For example, a simple `.dashboard-widgets .col-md-12 { width: 80%; }` would make all of your "Full" widgets use only 80% of available width, leaving a heavy margin on the sides. Just keep in mind that this virtual column class system is used throughout Kanka, so make sure that your selectors are specific enough.
 
-# Campaign Header
+## Campaign Header
 
 The campaign header is mandatory on the default dashboard, and optional on additional dashboards. The various containers control the background image for the whole section, the background for the campaign presentation, the campaign’s title and the introduction text set in the campaign’s settings under the **Dashboard** tab. On someone else’s campaign, `div.action-bar` contains a link to follow/unfollow the campaign. Users with sufficient access rights also see a dropdown menu there that leads to other dashboards and various options.
 
@@ -97,7 +97,7 @@ The campaign header is mandatory on the default dashboard, and optional on addit
 
 Even on non-boosted campaigns, a header image can be set as a backdrop to this entire area. If set, `div.campaign-header` gains the `.campaign-imaged-header` class, which means you can not only control the background’s display, but also style any child element of `div.campaign-header` based on the presence or absence of a cover image. For example, you could control the padding of `div.preview` based on the presence or absence of an image with `.campaign-imaged-header .preview {...}` and `.campaign-header:not(.campaign-imaged-header) .preview {...}` respectively.
 
-# Widgets
+## Widgets
 
 Widgets come in a variety of types and sizes, each with dedicated classes that allow us to create specific rules based on both their content and their dimensions. Since Kanka 1.22, you can also give individual widgets custom CSS classes from their **Advanced** tab, which can greatly simplify your selectors compared to using the size- and type-related classes as described below. For example, you could have a "blue-widget" class that gives those widgets a blue background. However, since some widget types have different HTML structures (detailed below), not all customizations will work across multiple types without some effort.
 
