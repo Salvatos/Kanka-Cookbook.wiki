@@ -183,6 +183,9 @@ look at the page's source code in your browser and check the `body`
 tag's classes, but you can also use the **Copy [] mention** button to
 find out the entity's id.
 
+### Styling posts
+Since Kanka 1.39.2, you can use the **CSS class** field on individual posts to effectively tag them as targets for custom CSS. For example, you could use this to give a standard style to a "Heraldry" post that you add to various organisations and families. Your space-delimited classes will be added to the outermost container of the post, so you could target all of those posts regardless of which entity they appear on with something like `.entity-posts .my-css-class {...}`.
+
 ## Mention attributes
 
 Similarly, mention links include various HTML attributes that can be used to
