@@ -1,16 +1,12 @@
 Campaign CSS is a set of *CSS rules*
 ([Wikipedia](https://en.wikipedia.org/wiki/CSS)) that allows you to
 customize the appearance of your campaign for every visitor. If you have
-no idea what CSS itself is, we recommend familiarizing yourself with it
+no idea what CSS itself is, I recommend familiarizing yourself with it
 first, since this guide is more about how to use CSS *on Kanka*, and not
 about teaching CSS itself. The [W3C
-tutorial](https://www.w3schools.com/Css/) can be a good place to start.
+tutorial](https://www.w3schools.com/Css/) can be a good place to start. Follow the links in the article to learn more about the various concepts you aren’t already familiar with.
 
-To edit your campaign's CSS, click the **Campaign** or **World** links
-in the main sidebar to access your campaign's main page. There, click
-the **Theming** button and create a new style. You can create as many as
-you want to compartmentalize your CSS rules into logical groups, to make
-them easier to locate and edit later on.
+To edit your campaign's CSS, click the **Campaign** or **World** links in the main sidebar to access your campaign’s main page. There, select **Theming** in the menu and create a new style. You can create as many styles as you want to compartmentalize your CSS rules into logical groups, making them easier to locate and edit later on.
 
 # CSS priority
 
@@ -19,7 +15,8 @@ found, there are two ways the browser chooses which one to apply. The
 most important one is specificity: the more specific a rule, the more
 importance it is given. [This W3C
 page](https://www.w3schools.com/css/css_specificity.asp) explains it
-simply while detailing the "weights" of various types of declaration.
+simply while detailing the "weights" of various types of declaration, so I won’t rehash it here.
+
 This prioritization is especially important when you attempt to style
 elements whose appearance is already set explicitly by Kanka's code, or
 by Marketplace themes you've installed. If Kanka has a built-in rule for
@@ -32,10 +29,7 @@ finds, assuming that it is meant to override an earlier declaration. If
 you have a CSS file that looks like
 `p { color: black; } p { color: red; }`, your paragraph's text will be
 red. We need to be aware of this because Kanka uses multiple stylesheets
-that it loads in a specific order, starting with some default framework
-styling, then adding Kanka-specific styles on top, then overriding some
-of that with the active theme and customizations, and finally some more
-specific stylesheets that shouldn't be overridden by anything. When it
+that it loads in a specific order, chosen specifically to leverage this ordering logic. When it
 comes to customizing your campaign, the cascading order you need to keep
 in mind is as follows:
 
@@ -76,20 +70,23 @@ As is common practice, Kanka applies different CSS rules based on the
 user's screen size. While that doesn't matter to you if you're only
 changing the color of an element, it can lead to undesirable results
 when you change the sizing or layout of entire blocks. Fortunately,
-Kanka keeps things simple with only two formats: 767px-wide or less
-(`@media (max-width:767px) {}`), and 768px-wide or more
-(`@media (min-width:768px) {}`). When you need to make changes that
-should only affect one of those views, wrap your declarations within a
-@media rule as appropriate:
+Kanka keeps things simple most of the time with two main formats: 767px-wide or less, and 768px-wide or more. When you need to make changes that should only affect one of those views, wrap your declarations within a @media rule as appropriate:
 
 ```css
 /* Change background color on small screens */
-@media(max-width:767px) {
+@media (max-width:767px) {
+  .wrapper {
+    background-color: blue;
+  }
+}
+/* Change background color on large screens */
+@media (min-width:768px) {
   .wrapper {
     background-color: blue;
   }
 }
 ```
+_Tip: Indenting your code will help you remember to close that extra set of brackets._
 
 One thing that can lead to unexpected behavior is that Kanka also uses
 JavaScript to alter elements based on screen size or user interactions,
@@ -97,6 +94,26 @@ so you may need to inspect elements in various states to find out how
 exactly they can change dynamically and account for those changes. One
 example is the **sidebar-collapse** class, detailed below (*[Sidebar
 classes](Introduction-to-campaign-CSS#sidebar-classes "wikilink")*).
+
+# Practical tips
+## Dev tools
+
+Now is a good time to introduce you to your browser’s developer tools, which are extremely helpful when working with CSS. These tools allow you to _inspect_ elements on the page to see their classes and ID, see exactly how the HTML is structured around them, what CSS rules apply to them (including ones that are overridden by specificity or sequence) and what files those rules come from. They also include extremely convenient features that allow you to fake states such as hovered or active, light/dark theme user preferences, printing mode or mobile device resolutions. Last but not definitely not least, you can edit, disable and write additional CSS rules or entire stylesheets directly on your live page to test changes without going back and forth editing and saving your campaign styles and refreshing a page to see the results.
+
+Chrome and Firefox use essentially identical dev tools, so here is a link to [Chrome’s exhaustive guide to dev tools](https://developer.chrome.com/docs/devtools/overview/). Other popular browsers are likely to have similar features available.
+
+## Query parameters
+
+There are a few parameters you can add to Kanka URLs (a part of the URL called _query string_) to turn on or off certain styles and speed up your testing and exploration. First, note a couple rules that apply to all URL query strings:
+1. The first parameter is always preceded by a question mark: `.../overview?param=value`.
+1. Additional parameters are always preceded by an ampersand: `.../overview?param1=value&param2=value`.
+1. Therefore, whenever someone refers to query parameters, whether they mention `&param` or `?param` or just `param`, you should prefix them with the appropriate character based on your specific URL.
+
+`?_theme`: Loads the page in a specific theme regardless of user or campaign preferences. Possible values are "base", "dark" and "midnight".
+
+`?_plugins=0`: Loads the page without the **campaign_plugin.styles** stylesheet, disabling all Marketplace themes.
+
+`?_styles=0`: Loads the page without the **campaign.styles** stylesheet, disabling all campaign styles.
 
 # Themes and custom properties
 
@@ -113,7 +130,7 @@ Those properties are like variables set by each Kanka theme and which
 you can refer to in your campaign CSS instead of imposing a preset
 value. For example, the official Dark theme sets
 `--theme-main-text: #A4A4A4;`. If you want to make a given element that
-normally uses a different color match the theme's main text color, you
+normally uses a different color match the active theme's main text color, you
 can therefore use `color: var(--theme-main-text);` on that element
 instead of giving it a specific color that might not look right in other
 themes.
@@ -132,15 +149,13 @@ body.kanka-entity-character {
 }
 ```
 
-This allows you to change only the variable's value and affect every element that refers to
-it, instead of identifying and targeting all such elements individually.
+This allows you to change only the variable's value and instantly affect every element that refers to it, instead of identifying and targeting all such elements individually.
 
-To get the most up-to-date list of such variables, I suggest switching
+To get the most up-to-date list of custom properties, I suggest switching
 to the Dark theme on your campaign and inspecting the *dark.css*
 stylesheet. **Pro tip:** you can add `?_theme=dark` to any Kanka URL to
 view the current page in a different theme without changing your user or
-campaign preferences! The options are "base", "dark" and
-"midnight".
+campaign preferences!
 
 # Context-specific classes
 
@@ -166,11 +181,11 @@ is all lowercase and spaces are replaced with hyphens.
 **Entity id:** Indicates the unique id of a specific entity, for example
 `kanka-entity-1`.
 
-**kanka-tag:** An entity's tags are identified in two formats, namely
-their unique IDs and their names in slug form, for example
+**Tags:** An entity's tags are identified in two formats, namely
+their unique IDs and their names in "slug" form, for example
 `kanka-tag-245634 kanka-tag-classabilities` for a tag named "Class
 Abilities". The surest way to have the right spelling of those slugs is
-to examine the `body` of a relevant entity.
+to inspect the `body` of a relevant entity.
 
 **entity-story:** Indicates that the current page is the main Overview
 page of an entity, as opposed to its secondary pages or other parts of
@@ -180,11 +195,11 @@ Those classes allow you to define rules that apply to all entities of a
 given type, or to customize a unique entity very specifically. The
 easiest way to ascertain the name of the class you are looking for is to
 look at the page's source code in your browser and check the `body`
-tag's classes, but you can also use the **Copy [] mention** button to
+tag's classes, but you can also use the **Copy [] mention** entity action to
 find out the entity's id.
 
 ### Styling posts
-Since Kanka 1.39.2, you can use the **CSS class** field on individual posts to effectively tag them as targets for custom CSS. For example, you could use this to give a standard style to a "Heraldry" post that you add to various organisations and families. Your space-delimited classes will be added to the outermost container of the post, so you could target all of those posts regardless of which entity they appear on with something like `.entity-posts .my-css-class {...}`.
+Since Kanka 1.39.2, you can use the **CSS class** field on individual posts to effectively tag them as targets for custom CSS. For example, you could use this to give a standard style to a "Heraldry" post that you add to various organisations and families, without affecting other posts or entries. Your space-delimited classes will be added to the outermost container of the post, so you could target all of those posts regardless of which entity they appear on with something like `.entity-posts .my-css-class {...}`.
 
 ## Mention attributes
 
@@ -210,16 +225,14 @@ with either of:
     (exact match `=`: this specific tag **and no other**)
 -   etc.
 
-For more details on attribute selector syntax, see
-[MDN](https://developer.mozilla.org/en-US/docs/Web/CSS/Attribute_selectors#syntax).
+_For more details on attribute selector syntax, see [MDN](https://developer.mozilla.org/en-US/docs/Web/CSS/Attribute_selectors#syntax)._
 
 Note that other elements in Kanka may be similarly identified, such as
 individual abilities in the Abilities subpage of an entity, allowing you
 to use tags to apply different styles to different categories of content
 of a similar nature. More of these are added over time as requested, so
-take a look at the element you want to style to see if its tags are
-identified, and feel free to send a feature request to have them added
-otherwise.
+use the browser’s dev tools to inspect the element you want to style and see if its tags are
+identified, and otherwise feel free to submit a feature request to have them added.
 
 ## Sidebar classes
 
@@ -248,14 +261,10 @@ determine whether the quick creator button is being displayed, but also, for exa
 }
 ```
 
-# Other useful classes and IDs
+## Other useful classes and IDs
 
--   **.entity-content** is used in all places that display the entry or
-    post content of an entity, such as: the entity's landing page,
-    entity preview widgets on the dashboard, map sidebars in Explore
-    mode, timeline eras and elements, etc. It is very useful for
-    consistently styling basic elements such as paragraphs and lists in
-    user-generated content across all of Kanka without affecting the UI.
+* **entity-content** is used in all places that display the entry or post content of an entity, such as: the entity's landing page, entity preview widgets on the dashboard, map sidebars in Explore mode, timeline eras and elements, etc. It is very useful for consistently styling basic elements such as paragraphs and lists in user-generated content across all of Kanka without affecting the general interface.
+* **is-admin** is added to the `body` tag when the active user is the campaign’s administrator. You could use this to hide content from most users but keep it visible to yourself, or simply use it as a way to style things differently for yourself only. Just keep in mind that a nosy enough person could add the class to a live page manually, and that content hidden with CSS is still "physically" present on the web page, just not displayed until instructed otherwise.
 
 # Using custom fonts
 
@@ -263,18 +272,9 @@ A popular way to customize campaigns is to use different fonts than the
 Kanka defaults. To do so, you first need to import them using CSS
 [@import rules](https://www.w3schools.com/csSref/pr_import_rule.asp) to
 request them from services such as [Google
-Fonts](https://fonts.google.com/). Once you've selected your fonts, you
-can click the **View selected fonts** button in the top right, select **@import** in the **Use on the web** section and copy the code between
-the \<style\> tags -- for example:
-`@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@100&display=swap)';`
+Fonts](https://fonts.google.com/). The procedure is explained by the [Kanka documentation](https://docs.kanka.io/en/latest/features/campaigns/theming.html) and [this tutorial video](https://www.youtube.com/watch?v=pzQN4sqDBMs).
 
-Underneath, Google indicates the CSS rules you need to make use of those
-fonts, for example: `font-family: 'Roboto', sans-serif;`. Therefore, you
-can add a rule such as `p { font-family: 'Roboto', sans-serif; }` to
-replace the default paragraph font-family with your own.
-
-However, always keep in mind that @import rules only work when they are
-placed at the top of a stylesheet (comments notwithstanding).
+However, always keep in mind that @import rules only work when they are placed at the top of a stylesheet (comments notwithstanding).
 
 <table><tr>
 <th>Valid ✅</th>
