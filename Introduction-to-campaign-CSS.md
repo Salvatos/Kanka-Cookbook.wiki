@@ -183,12 +183,10 @@ to inspect the `body` of a relevant entity.
 **entity-story:** Indicates that the current page is the main Overview page of an entity, as opposed to its secondary pages or other parts of
 Kanka. Most subpages also have a similar class to identify them — `.entity-attributes`, `.entity-abilities`, `.entity-relations` and so on.
 
+### Some examples of custom selectors
 Those classes allow you to define rules that apply to all entities of a given type, or to customize a unique entity very specifically. The
 easiest way to ascertain the name of the class you are looking for is to look at the page's source code in your browser and check the `body`
-tag's classes, but you can also use the **Copy [] mention** entity action to find out the entity's ID specifically.
-
-### Some examples of custom selectors
-Here are a few examples of custom selectors you could make for various scenarios. I will use two of my own test entities to demonstrate, with the following body tags:
+tag's classes. Below are a few examples of custom selectors you could make for various scenarios. I will use two of my own test entities to demonstrate, with the following `body` tags:
 ```html
 <!-- Overview page of a Timeline with two tags -->
 <body class="kanka-entity-1955453 kanka-entity-timeline kanka-tag-166712 kanka-tag-horizontaltimeline kanka-tag-91036 kanka-tag-test  entity-story" >
