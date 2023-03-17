@@ -169,34 +169,56 @@ and can help you style things conditionally.
 
 Several very useful classes can be present on the `body` element:
 
-**Entity type:** Indicates the type of entity being viewed, for example
-`kanka-entity-journal` for a Journal. Similarly, the main entity lists
-each have a similar class such as `kanka-abilities` or
-`kanka-characters`.
+**Entity type:** Indicates the type of entity being viewed, for example `kanka-entity-journal` for a Journal. Similarly, the main entity lists each have a similar class such as `kanka-abilities` or `kanka-characters`.
 
-**Custom type:** Indicates the type *assigned* to an entity, for example
-`kanka-type-npc` on a Character given the "NPC" type. Note that it
+**Custom type:** Indicates the type *assigned* to an entity, for example `kanka-type-npc` on a Character given the "NPC" type. Note that it
 is all lowercase and spaces are replaced with hyphens.
 
-**Entity id:** Indicates the unique id of a specific entity, for example
-`kanka-entity-1`.
+**Entity id:** Indicates the unique ID of a specific entity, for example `kanka-entity-1`.
 
-**Tags:** An entity's tags are identified in two formats, namely
-their unique IDs and their names in "slug" form, for example
-`kanka-tag-245634 kanka-tag-classabilities` for a tag named "Class
-Abilities". The surest way to have the right spelling of those slugs is
+**Tags:** An entity's tags are identified in two formats, namely their unique IDs and their names in "slug" form, for example
+`kanka-tag-245634 kanka-tag-classabilities` for a tag named "Class Abilities". The surest way to have the right spelling of those slugs is
 to inspect the `body` of a relevant entity.
 
-**entity-story:** Indicates that the current page is the main Overview
-page of an entity, as opposed to its secondary pages or other parts of
-Kanka.
+**entity-story:** Indicates that the current page is the main Overview page of an entity, as opposed to its secondary pages or other parts of
+Kanka. Most subpages also have a similar class to identify them — `.entity-attributes`, `.entity-abilities`, `.entity-relations` and so on.
 
-Those classes allow you to define rules that apply to all entities of a
-given type, or to customize a unique entity very specifically. The
-easiest way to ascertain the name of the class you are looking for is to
-look at the page's source code in your browser and check the `body`
-tag's classes, but you can also use the **Copy [] mention** entity action to
-find out the entity's id.
+Those classes allow you to define rules that apply to all entities of a given type, or to customize a unique entity very specifically. The
+easiest way to ascertain the name of the class you are looking for is to look at the page's source code in your browser and check the `body`
+tag's classes, but you can also use the **Copy [] mention** entity action to find out the entity's ID specifically.
+
+### Some examples of custom selectors
+Here are a few examples of custom selectors you could make for various scenarios. I will use two of my own test entities to demonstrate, with the following body tags:
+```html
+<!-- Overview page of a Timeline with two tags -->
+<body class="kanka-entity-1955453 kanka-entity-timeline kanka-tag-166712 kanka-tag-horizontaltimeline kanka-tag-91036 kanka-tag-test  entity-story" >
+<!-- Attributes page of an Ability with two tags -->
+<body class="kanka-entity-1202673 kanka-entity-ability kanka-tag-91036 kanka-tag-testtemplate  entity-attributes" >
+```
+Target a specific entity by ID:
+```css
+.kanka-entity-1202673 { ... }
+```
+Target all entities with a certain tag (by tag slug):
+```css
+.kanka-tag-horizontaltimeline { ... }
+```
+Target only the Attributes subpage of all entities with a certain tag slug:
+```css
+.kanka-tag-test.entity-attributes { ... }
+```
+Target all entities of a certain type (Ability) that _don’t_ have a certain tag slug:
+```css
+.kanka-entity-ability:not(.kanka-tag-test) { ... }
+```
+Target a few types of entities that match a certain tag slug, except one specific entity:
+```css
+.kanka-tag-test:is(.kanka-entity-ability, .kanka-entity-note, .kanka-entity-creature):not(.kanka-entity-1202673) { ... }
+```
+Target all entities with any tag that starts with "test" (for example Test and Test Template), excluding their Connections page:
+```css
+body[class*="kanka-tag-test"]:not(.entity-relations) { ... }
+```
 
 ### Styling posts
 Since Kanka 1.39.2, you can use the **CSS class** field on individual posts to effectively tag them as targets for custom CSS. For example, you could use this to give a standard style to a "Heraldry" post that you add to various organisations and families, without affecting other posts or entries. Your space-delimited classes will be added to the outermost container of the post, so you could target all of those posts regardless of which entity they appear on with something like `.entity-posts .my-css-class {...}`.
