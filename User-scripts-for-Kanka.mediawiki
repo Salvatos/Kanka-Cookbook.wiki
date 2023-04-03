@@ -28,6 +28,11 @@ Makes the entity Privacy checkbox visible on both the Entry and Permissions tabs
 
 [https://greasyfork.org/en/scripts/456010-kanka-entity-privacy-setting-on-the-entry-tab View script and screenshot]
 
+== Gallery Alphabetical Sort ==
+Sorts folders and images alphabetically in the Kanka Gallery, keeping folders first.
+
+[https://greasyfork.org/en/scripts/463178-kanka-gallery-alphabetical-sort View script]
+
 == HTML Beautifier for Summernote ==
 This simple script processes the HTML code of your Kanka entries every time you switch to Summernote's code view in order to add line breaks and indentation and make the code more legible.
 
