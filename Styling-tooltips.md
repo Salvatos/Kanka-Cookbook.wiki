@@ -1,4 +1,4 @@
-I have a bone to pick with Kanka’s tooltips. They’re ugly. The text is too small. They’re in the way. They don’t render all HTML tags. They can’t be interacted with. Sometimes I hide them completely, sometimes I replace them with [Extraordinary Tooltips](https://github.com/Salvatos/Kanka-Cookbook/wiki/Extraordinary-Tooltips-User-Guide). Sometimes I make them prettier.
+I have a bone to pick with Kanka’s tooltips. They’re ugly. The text is too small. They get in the way. They run off-screen and get cropped by parts of the interface. They don’t render all HTML tags. They can’t be interacted with. Sometimes I hide them completely, sometimes I replace them with [Extraordinary Tooltips](https://github.com/Salvatos/Kanka-Cookbook/wiki/Extraordinary-Tooltips-User-Guide). Sometimes I make them prettier.
 
 That last one is what I did for my [DnD5 Condition Tooltips](https://marketplace.kanka.io/plugins/34348bc6-6782-444a-8a61-f4509cb2e565) content pack and theme, and what I’m going to help you do for your own campaign in this guide.
 
