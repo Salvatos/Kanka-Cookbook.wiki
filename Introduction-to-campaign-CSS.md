@@ -190,7 +190,7 @@ tag's classes. Below are a few examples of custom selectors you could make for v
 ```html
 <!-- Overview page of a Timeline with two tags -->
 <body class="kanka-entity-1955453 kanka-entity-timeline kanka-tag-166712 kanka-tag-horizontaltimeline kanka-tag-91036 kanka-tag-test  entity-story" >
-<!-- Attributes page of an Ability with two tags -->
+<!-- Attributes page of an Ability with one tag -->
 <body class="kanka-entity-1202673 kanka-entity-ability kanka-tag-91036 kanka-tag-testtemplate  entity-attributes" >
 ```
 Target a specific entity by ID:
