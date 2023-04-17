@@ -312,20 +312,25 @@ Lastly, you can use the @continue statement, which lets you tell a loop to not d
 ### @foreach, @continue, @endforeach
 @foreach was implemented with Kanka 1.37 and makes it easier to loop through discrete sets of attributes than with @for. Instead of relying on a single incrementing variable, @foreach iterates over arrays – in other words, it takes a collection of variables and does something _for each of them_, stopping when there are no more variables to process. Currently, you can use it with the meta variables `$_tags`, `$_character_traits` and `$_character_appearances`. Let’s try a simple example and say we want to display all of the character’s traits in our character sheet. We don’t know their names, nor even how many there are, so @foreach is exactly the tool for this job.
 
-Note that @foreach will not fail or throw errors if the array is empty (for example, if an entity has no tags). It will simply execute 0 times. However, since traits and appearances only exist on Character entities, it can be prudent to test those two with @isset first if you suspect your template could be used on other entity types, since it _will_ throw an error if the array is missing.
+Note that @foreach will not fail or throw errors if the array is empty (for example, if an entity has no tags). It will simply execute 0 times. However, since traits and appearances only exist on Character entities, it can be prudent to test those two with @isset first if you suspect your template could be used on other entity types, since it _will_ throw an error if the array is missing entirely.
 ```blade
 @isset ($_character_traits)
     @foreach ($_character_traits as $trait => $value)
         @if ($value == "")
             @continue
         @endif
-        <p>The character’s {{ $trait }} is {{ $value }}.</p>
+        <p>{{ $loop -> iteration }}. The character’s {{ $trait }} is {{ $value }}.</p>
     @endforeach
 @endisset
 ```
 So the way this works, if you look at the parentheses, is that you first state which array you are working with, then define the variable names by which you want to refer to each pair of key: value. It’s good practice to pick names that make it clear what information you are working with, but I could have used anything instead of "trait" and "value".
 
 And just like with @for, we can use the @continue directive to skip undesirable items. Here, we want to omit traits that have no value but weren’t deleted from the entity. The rest of the code block is only executed if that condition is not met, listing all traits that do have a value.
+
+#### Bonus lap: the $loop variable
+Inside @foreach loops, Blade provides a handy [$loop variable](https://laravel.com/docs/9.x/blade#the-loop-variable) that gives you access to various information about the overall loop and the current iteration, such as how many items are in the array, whether this is the first or last iteration, or an odd- or even-numbered iteration, etc. This can be very useful for lists or table rows with alternating styles, or cases where you need different logic at the start or end of a section, and the Blade documentation linked above describes each available property.
+
+In the last example above, we used `$loop -> iteration` to preface each character trait with an index number. The spaces surrounding the arrow are necessary when echoing a property because of Kanka’s checks on variable names (hyphens are not allowed in variable names), but not necessary in statements like `@if ($loop->first)`.
 
 # Troubleshooting, tips and things of note
 ## Attributes
