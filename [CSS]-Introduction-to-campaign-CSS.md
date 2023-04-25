@@ -1,12 +1,8 @@
 Campaign CSS is a set of *CSS rules*
-([Wikipedia](https://en.wikipedia.org/wiki/CSS)) that allows you to
-customize the appearance of your campaign for every visitor. If you have
-no idea what CSS itself is, I recommend familiarizing yourself with it
-first, since this guide is more about how to use CSS *on Kanka*, and not
-about teaching CSS itself. The [W3C
-tutorial](https://www.w3schools.com/Css/) can be a good place to start. Follow the links in the article to learn more about the various concepts you aren’t already familiar with.
+([Wikipedia](https://en.wikipedia.org/wiki/CSS)) that allows you to customize the appearance of your campaign for every visitor. If you have
+no idea what CSS itself is, I recommend familiarizing yourself with it first, since this guide is more about how to use CSS *on Kanka*, and not about teaching CSS itself. The [W3C tutorial](https://www.w3schools.com/Css/) can be a good place to start. Follow the links in the article to learn more about the various concepts you aren’t already familiar with.
 
-To edit your campaign's CSS, click the **Campaign** or **World** links in the main sidebar to access your campaign’s main page. There, select **Theming** in the menu and create a new style. You can create as many styles as you want to compartmentalize your CSS rules into logical groups, making them easier to locate and edit later on.
+To edit your campaign's CSS, click the **Campaign** or **World** links in the main sidebar to access your campaign’s main page. There, select **Theming** in the menu and create a new style. You can create up to 30 separate stylesheets to compartmentalize your CSS rules into logical groups, making them easier to locate and edit later on.
 
 # CSS priority
 
@@ -24,7 +20,7 @@ by Marketplace themes you've installed. If Kanka has a built-in rule for
 override it (for example, `p {}` or `body p {}`).
 
 The second way CSS rules are prioritized is by order of appearance: if
-two rules are equally specific, the browser will apply the last one it
+two rules are equally specific, the browser will apply the **_last one_** it
 finds, assuming that it is meant to override an earlier declaration. If
 you have a CSS file that looks like
 `p { color: black; } p { color: red; }`, your paragraph's text will be
@@ -52,7 +48,7 @@ pages such as the Dashboard because specific stylesheets are being
 loaded that aren't used elsewhere.
 
 It's worth noting that you can cheat with priority by marking a rule as
-important, like so: `p {color: black !important; }`. This will supersede
+important, like so: `p { color: black !important; }`. This will supersede
 the priority check, but [it is considered bad
 practice](https://developer.mozilla.org/en-US/docs/Web/CSS/Specificity#The_!important_exception)
 and should only be used as a last resort (for example if you need to
@@ -88,7 +84,7 @@ Kanka keeps things simple most of the time with two main formats: 767px-wide or 
 ```
 _Tip: Indenting your code will help you remember to close that extra set of brackets._
 
-One thing that can lead to unexpected behavior is that Kanka also uses
+One thing that can lead to unexpected behaviour is that Kanka also uses
 JavaScript to alter elements based on screen size or user interactions,
 so you may need to inspect elements in various states to find out how
 exactly they can change dynamically and account for those changes. One
@@ -98,7 +94,7 @@ classes](Introduction-to-campaign-CSS#sidebar-classes "wikilink")*).
 # Practical tips
 ## Dev tools
 
-Now is a good time to introduce you to your browser’s developer tools, which are extremely helpful when working with CSS. These tools allow you to _inspect_ elements on the page to see their classes and ID, see exactly how the HTML is structured around them, what CSS rules apply to them (including ones that are overridden by specificity or sequence) and what files those rules come from. They also include extremely convenient features that allow you to fake states such as hovered or active, light/dark theme user preferences, printing mode or mobile device resolutions. Last but not definitely not least, you can edit, disable and write additional CSS rules or entire stylesheets directly on your live page to test changes without going back and forth editing and saving your campaign styles and refreshing a page to see the results.
+Now is a good time to introduce you to your browser’s developer tools, which are extremely helpful when working with CSS. These tools allow you to _inspect_ elements on the page to see their classes and ID, see exactly how the HTML is structured around them, what CSS rules apply to them (including ones that are overridden by specificity or sequence) and what files those rules come from. They also include extremely convenient features that allow you to fake states such as hovered or active, light/dark theme user preferences, printing mode or mobile device resolutions. Last but definitely not least, you can edit, disable and write additional CSS rules or entire stylesheets directly on your live page to test changes without going back and forth editing and saving your campaign styles and refreshing a page to see the results.
 
 Chrome and Firefox use essentially identical dev tools, so here is a link to [Chrome’s exhaustive guide to dev tools](https://developer.chrome.com/docs/devtools/overview/). Other popular browsers are likely to have similar features available.
 
@@ -181,7 +177,7 @@ is all lowercase and spaces are replaced with hyphens.
 to inspect the `body` of a relevant entity.
 
 **entity-story:** Indicates that the current page is the main Overview page of an entity, as opposed to its secondary pages or other parts of
-Kanka. Most subpages also have a similar class to identify them — `.entity-attributes`, `.entity-abilities`, `.entity-relations` and so on.
+Kanka. Most subpages also have a similar class to identify them — `entity-attributes`, `entity-abilities`, `entity-relations` and so on.
 
 ### Some examples of custom selectors
 Those classes allow you to define rules that apply to all entities of a given type, or to customize a unique entity very specifically. The
@@ -223,18 +219,13 @@ Since Kanka 1.39.2, you can use the **CSS class** field on individual posts to e
 
 ## Mention attributes
 
-Similarly, mention links include various HTML attributes that can be used to
-style them based on what they link to. All of them also have the
-`entity-mention` class.
+Similarly, entity mention links include various HTML attributes that can be used in CSS selectors to style them based on what they link to. All of them also have the `entity-mention` class.
 
 **data-id:** Indicates the unique ID of the target entity. Example:
 `data-id="12345"`, which could be targeted with
 `.entity-mention[data-id="12345"] {}`.
 
-**data-entity-tags:** Contains the ID and slug of each tag applied to
-the mentioned entity. Example:
-`data-entity-tags="id-41414 sandwich-recipes"`, which could be targeted
-with either of:
+**data-entity-tags:** Contains the ID and slug of each tag applied to the mentioned entity. Note that these slugs don’t necessarily use the same replacement logic for spaces and special characters as the tags in the `body`’s tag classes, so it’s best to inspect a mention to find out the correct slug. Example: `data-entity-tags="id-41414 sandwich-recipes"`, which could be targeted with either of:
 
 -   `.entity-mention[data-entity-tags~="id-41414"] {}` (inclusive word
     match `~=`: this specific tag ID — and **not** "id-414141", for
@@ -263,8 +254,7 @@ target that state).
 
 **User privileges:** A class exists on the element `aside.main-sidebar`
 that indicates whether the user is a logged-in member of the campaign:
-`main-sidebar-member` or `main-sidebar-public`. This allows you to
-determine whether the quick creator button is being displayed, but also, for example:
+`main-sidebar-member` or `main-sidebar-public`. This allows you to hide or show certain elements accordingly, for example:
 
 ```css
 /* to hide sidebar elements from public viewers (for example, quick links that are only useful to your players) */
@@ -283,7 +273,7 @@ determine whether the quick creator button is being displayed, but also, for exa
 
 ## Other useful classes and IDs
 
-* **entity-content** is used in all places that display the entry or post content of an entity, such as: the entity's landing page, entity preview widgets on the dashboard, map sidebars in Explore mode, timeline eras and elements, etc. It is very useful for consistently styling basic elements such as paragraphs and lists in user-generated content across all of Kanka without affecting the general interface.
+* **entity-content** is used in all places that display the entry or post content of an entity, such as: the entity’s Overview page, entity preview widgets on the dashboard, map sidebars in Explore mode, timeline eras and elements, etc. It is very useful for consistently styling basic elements such as paragraphs and lists in user-generated content across all of Kanka without affecting the general interface.
 * **is-admin** is added to the `body` tag when the active user is the campaign’s administrator. You could use this to hide content from most users but keep it visible to yourself, or simply use it as a way to style things differently for yourself only. Just keep in mind that a nosy enough person could add the class to a live page manually, and that content hidden with CSS is still "physically" present on the web page, just not displayed until instructed otherwise.
 
 # Using custom fonts
