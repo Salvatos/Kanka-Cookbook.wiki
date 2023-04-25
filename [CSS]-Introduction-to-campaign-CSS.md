@@ -252,9 +252,7 @@ identified, and otherwise feel free to submit a feature request to have them add
 class is applied (so you can use `body:not(.sidebar-collapse) {}` to
 target that state).
 
-**User privileges:** A class exists on the element `aside.main-sidebar`
-that indicates whether the user is a logged-in member of the campaign:
-`main-sidebar-member` or `main-sidebar-public`. This allows you to hide or show certain elements accordingly, for example:
+**User privileges:** A class exists on the element `aside.main-sidebar` that indicates whether the user is a logged-in member of the campaign: `main-sidebar-member` or `main-sidebar-public`. This allows you to hide or show certain elements accordingly, for example:
 
 ```css
 /* to hide sidebar elements from public viewers (for example, quick links that are only useful to your players) */
@@ -271,10 +269,11 @@ that indicates whether the user is a logged-in member of the campaign:
 }
 ```
 
-## Other useful classes and IDs
+## Other useful classes and attributes
 
 * **entity-content** is used in all places that display the entry or post content of an entity, such as: the entity’s Overview page, entity preview widgets on the dashboard, map sidebars in Explore mode, timeline eras and elements, etc. It is very useful for consistently styling basic elements such as paragraphs and lists in user-generated content across all of Kanka without affecting the general interface.
 * **is-admin** is added to the `body` tag when the active user is the campaign’s administrator. You could use this to hide content from most users but keep it visible to yourself, or simply use it as a way to style things differently for yourself only. Just keep in mind that a nosy enough person could add the class to a live page manually, and that content hidden with CSS is still "physically" present on the web page, just not displayed until instructed otherwise.
+* **data-user-member** is an HTML attribute on the `body` tag that indicates whether the user is a logged-in member of the campaign, so you could target it with `body[data-user-member="1"] {}` or `body[data-user-member="0"] {}`.
 
 # Using custom fonts
 
