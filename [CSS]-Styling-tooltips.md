@@ -87,6 +87,8 @@ Note that `.tooltip.bottom` is the combination of classes that applies when the 
 }
 
 ```
+As you can see, you can set `--tooltip-background` and `--tooltip-text` to directly control the colors for the entire tooltip without targeting specific parts.
+
 Next is another inner wrapper, `.tooltip-content`. It doesn’t do much styling of its own except for a bit of padding (and reiterates the text and background colors as seen above):
 ```css
 .p-1 {
