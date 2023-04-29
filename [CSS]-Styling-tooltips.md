@@ -5,7 +5,7 @@ That last one is what I did for my [DnD5 Condition Tooltips](https://marketplace
 ![D&D 5 condition tooltip](https://user-images.githubusercontent.com/1753500/206824042-ae1fe6d6-019c-4a2e-a661-cee6802af7bb.png)
 
 # HTML structure of a tooltip
-Since Kanka’s tooltips are created via JavaScript when you hover a link and disappear from the page source when you move your pointer away, they can be very difficult to inspect and style in real time. To save you the trouble, you can copy the one below (current as of Kanka 1.37 or December 2022) and paste it somewhere in your page inspector panel to see how your CSS changes affect it in real time. I will detail each component below.
+Since Kanka’s tooltips are created via JavaScript when you hover a link and disappear from the page source when you move your pointer away, they can be very difficult to inspect and style in real time. To save you the trouble, you can copy the one below (current as of Kanka 1.41 or April 2023) and paste it somewhere in your page inspector panel to see how your CSS changes affect it in real time. I will detail each component below.
 
 ```html
 <div class="tooltip fade bottom in" role="tooltip" id="tooltip36730" style="top: 154.5px; left: 300.417px; display: block;">
