@@ -330,7 +330,7 @@ And just like with @for, we can use the @continue directive to skip undesirable 
 #### Bonus lap: the $loop variable
 Inside @foreach loops, Blade provides a handy [$loop variable](https://laravel.com/docs/9.x/blade#the-loop-variable) that gives you access to various information about the overall loop and the current iteration, such as how many items are in the array, whether this is the first or last iteration, or an odd- or even-numbered iteration, etc. This can be very useful for lists or table rows with alternating styles, or cases where you need different logic at the start or end of a section, and the Blade documentation linked above describes each available property.
 
-In the last example above, we used `$loop -> iteration` to preface each character trait with an index number. The spaces surrounding the arrow are necessary when echoing a property because of Kanka’s checks on variable names (hyphens are not allowed in variable names), but not necessary in statements like `@if ($loop->first)`.
+In the last example above, we used `{{ $loop -> iteration }}` to preface each character trait with an index number. The spaces surrounding the arrow are necessary when outputting a property because of Kanka’s checks on variable names (hyphens are not allowed in variable names), but not necessary in statements like `@if ($loop->first)`.
 
 # Troubleshooting, tips and things of note
 ## Attributes
@@ -354,7 +354,7 @@ If you display a Multiline attribute, remember to use this syntax: `{!! $attribu
 
 > **_Why do I keep getting_** `Syntax error, unexpected token "!", expecting variable or "{" or "$"` **_when trying to show a Multiline attribute?_**
 
-When you combine both types of output on the same line, e.g. `{!! $attribute1 !!} and {{ $attribute2 }}`, Blade rejects it for some obscure reason. You can either separate the code into different lines, or concatenate the variables into a single output like `{!! $attribute1 . " and " . $attribute2 !!}` if you prefer to keep your code tidy.
+When you combine both types of output on the same line, e.g. `{!! $attribute1 !!} and {{ $attribute2 }}`, Blade rejects it for some obscure reason. You can either separate the code into different lines, or concatenate the variables into a single output like `{!! $attribute1 . " and " . $attribute2 !!}` if you prefer to keep your code tidy. _This will be fixed in 1.42._
 
 > **_Why does my list keep getting messed up in @for or @foreach blocks?_**
 
