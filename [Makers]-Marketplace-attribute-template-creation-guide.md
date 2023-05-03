@@ -354,11 +354,21 @@ If you display a Multiline attribute, remember to use this syntax: `{!! $attribu
 
 > **_Why do I keep getting_** `Syntax error, unexpected token "!", expecting variable or "{" or "$"` **_when trying to show a Multiline attribute?_**
 
-When you combine both types of output on the same line, e.g. `{!! $attribute1 !!} and {{ $attribute2 }}`, Blade rejects it for some obscure reason. You can either separate the code into different lines, or concatenate the variables into a single output like `{!! $attribute1 . " and " . $attribute2 !!}` if you prefer to keep your code tidy. _This will be fixed in 1.42._
+When you combine both types of output on the same line, e.g. `{!! $attribute1 !!} and {{ $attribute2 }}`, Blade rejects it for some obscure reason. You can either separate the code into different lines, or concatenate the variables into a single output like `{!! $attribute1 . " and " . $attribute2 !!}` if you prefer to keep your code tidy. _This will be fixed in v1.42._
 
 > **_Why does my list keep getting messed up in @for or @foreach blocks?_**
 
-This one is caused by the HTML filter, which doesn’t really understand the interaction between HTML and Blade code. If you try to open a list (UL or OL), then make a loop inside it to display each element as a list item (LI), then close the list after the loop, the HTML filter thinks some tags are where they don’t belong and tries to fix them but just makes a mess. I haven’t found a way to properly trick it into doing the right thing, so my two proposed solutions are to either 1) open a completely new list with each iteration and set their margins so that they look like a single list (UL only since you lose an OL’s numbering by doing that, and the `start` attribute is not currently whitelisted on Kanka); or 2) use paragraphs instead and use CSS `::before` pseudo-elements to give them bullet points.
+This one is caused by the HTML filter, which doesn’t really understand the interaction between HTML and Blade code. If you try to open a list (UL or OL), then make a loop inside it to display each element as a list item (LI), then close the list after the loop, the HTML filter thinks some tags are where they don’t belong and tries to fix them but just makes a mess.
+
+Starting with v1.42, Kanka provides a few variables out of the box so we can circumvent this by outputting variables instead of HTML tags, thus preventing the filter from intervening. Basically, wherever you would normally put a list-related HTML tag, you can use the corresponding variable instead: `$openOL, $closeOL, $openUL, $closeUL, $openLI, $closeLI`, making sure to use the `{!! !!}` syntax to parse HTML. For example:
+```blade
+{{-- List all attribute names and values --}}
+{!!$openOL!!}
+@foreach($attributes as $att => $value)
+	{!!$openLI!!}{{ $att }} is {{ $value }}.{!!$closeLI!!}
+@endforeach
+{!!$closeOL!!}
+```
 
 ## See also
 * My [guide to localizing character sheets](https://github.com/Salvatos/Kanka-Cookbook/wiki/Localizing-character-sheets) using either the official `@i18n()` method or my custom approach.
