@@ -114,7 +114,7 @@ There are a few parameters you can add to Kanka URLs (a part of the URL called _
 # Themes and custom properties
 
 Kanka proposes a few core themes (Base, Dark and Midnight Blue) out of
-the box. Boosted campaigns can force one of these themes for all
+the box. Boosted or Premium campaigns can force one of these themes for all
 visitors, but you can also let Kanka use whichever theme a user has
 selected in their profile (or Base by default for logged out visitors).
 If you go for the latter option, it may be tricky to set certain colors
@@ -277,13 +277,25 @@ target that state).
 
 # Using custom fonts
 
-A popular way to customize campaigns is to use different fonts than the
-Kanka defaults. To do so, you first need to import them using CSS
-[@import rules](https://www.w3schools.com/csSref/pr_import_rule.asp) to
-request them from services such as [Google
-Fonts](https://fonts.google.com/). The procedure is explained by the [Kanka documentation](https://docs.kanka.io/en/latest/features/campaigns/theming.html) and [this tutorial video](https://www.youtube.com/watch?v=pzQN4sqDBMs).
+A popular way to customize campaigns is to use different fonts than the Kanka defaults. There are two ways to do so: uploading them to your campaign Gallery and defining them using CSS [@font-face rules](https://www.w3schools.com/cssref/css3_pr_font-face_rule.php), or importing them from services such as [Google Fonts](https://fonts.google.com/) using CSS [@import rules](https://www.w3schools.com/cssref/pr_import_rule.asp).
 
-However, always keep in mind that @import rules only work when they are placed at the top of a stylesheet (comments notwithstanding).
+## @font-face
+1. First, you will need to use a WOFF2 file as that is the only font format currently allowed in the Gallery. There are various websites that can convert font files for you if yours is in a different format. During this step, you should also ensure that your font’s licensing allows you to use it on a public website and check whether it requires attribution.
+2. Upload your font file to the Gallery, then click its thumbnail to view its details. Near the bottom, you will see a link to the file, whose URL you need to copy (it will be a very long `amazonaws.com` URL).
+3. In any of your campaign’s styles (accessible via **World > Theming**), add a `@font-face` rule pointing to that URL and give it any name you want. You can then use that font anywhere in your campaign’s styles (*no need to define it in every style!*).
+```css
+@font-face {
+	font-family: ILikeThisName;
+	src: url("nobody-has-time-for-long-urls.woff2");
+}
+
+.this-class-is-special {
+  font-family: 'ILikeThisName', serif;
+}
+```
+
+## @import
+This procedure is explained by the [Kanka documentation](https://docs.kanka.io/en/latest/features/campaigns/theming.html) and [this tutorial video](https://www.youtube.com/watch?v=pzQN4sqDBMs). However, always keep in mind that @import rules only work when they are placed at the top of a stylesheet (comments notwithstanding).
 
 <table><tr>
 <th>Valid ✅</th>
@@ -299,16 +311,11 @@ body { ... }</pre></td>
 @import url('...');</pre></td>
 </tr></table>
 
-Since all the styles you create in the **Theming** page are merged into
-a single stylesheet, I recommend using a style specifically for fonts
-and ensuring that it's always first in the list. Unfortunately, new
-styles are placed at the top by default, so you will need to remember to
-reorder them every time you add one.
+Since all the styles you create in the **Theming** page are merged into a single stylesheet, I recommend using a style specifically for fonts
+and ensuring that it's always first in the list. Unfortunately, new styles are placed at the top by default, so you will need to remember to reorder them every time you add one.
 
 <hr />
 
-If this guide helped you, a tip goes a long way to keep me making more
-of this kind of content =) I am also sometimes available for [commissions](https://kanka.io/en-US/campaign/132686)
-to help directly with your templates or CSS. You can find me on Ko-fi:
+If this guide helped you, a tip goes a long way to keep me making more of this kind of content =) I am also sometimes available for [commissions](https://kanka.io/en-US/campaign/132686) to help directly with your templates or CSS. You can find me on Ko-fi:
 
 <a href="https://ko-fi.com/K3K6BVTF4" target="_blank"><img src="https://ko-fi.com/img/githubbutton_sm.svg" /></a>
