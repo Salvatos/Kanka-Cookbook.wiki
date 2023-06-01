@@ -282,7 +282,7 @@ A popular way to customize campaigns is to use different fonts than the Kanka de
 ## @font-face
 1. First, you will need to use a WOFF2 file as that is the only font format currently allowed in the Gallery. There are various websites that can convert font files for you if yours is in a different format. During this step, you should also ensure that your font’s licensing allows you to use it on a public website and check whether it requires attribution.
 2. Upload your font file to the Gallery, then click its thumbnail to view its details. Near the bottom, you will see a link to the file, whose URL you need to copy (it will be a very long `amazonaws.com` URL).
-3. In any of your campaign’s styles (accessible via **World > Theming**), add a `@font-face` rule pointing to that URL and give it any name you want. You can then use that font anywhere in your campaign’s styles (*no need to define it in every style!*).
+3. In any of your campaign’s styles (accessible via **World > Theming**), add a `@font-face` rule pointing to that URL and give it any name you want. You can then use that font anywhere in your campaign’s styles with the `font-family` property (*no need to define it in every style!*).
 ```css
 @font-face {
 	font-family: ILikeThisName;
@@ -290,7 +290,7 @@ A popular way to customize campaigns is to use different fonts than the Kanka de
 }
 
 .this-class-is-special {
-  font-family: 'ILikeThisName', serif;
+	font-family: 'ILikeThisName', serif;
 }
 ```
 
