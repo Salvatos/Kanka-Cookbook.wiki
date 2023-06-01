@@ -54,11 +54,11 @@ As stated in the [plugin helper page](https://marketplace.kanka.io/helpers/templ
 | Variable           | Description  | Example value |
 |--------------------|--------------|---------------|
 | $_locale           | The user’s current language setting for Kanka     | "en", with the same format as Kanka URLs, so you can test for an exact match with `@if($_locale == "en")` |
-| $_superboosted     | Whether or not the campaign is superboosted     | "true" or "false", so you can test it with `@if($_superboosted === true)` |
 | $_entity_name      | The entity’s name     | "Zuper Wario" |
 | $_entity_type | The _custom_ type given to the entity  | "Faction leader" – you could test it with `@if` or a `@switch` depending on how many options you support |
 | $_entity_entity_type | The all lowercase type of entity (_not_ the custom Type field)     | "character" or "journal" – you could test it with `@if` or a `@switch` depending on how many options you support |
 | $_tags             | An array of all tags on the entity, with slugs as keys and the full names as values     | `['auburncrown' => 'Auburn Crown', 'accentedtagname' => 'Accënted Täg Nàme']`, so if you know what tag name to expect, you can test it with `@isset($_tags['mytag'])` |
+| $_abilities     | An array of the entity’s attached Abilities and their data     | The array’s properties are described in the plugin [Helper page](https://marketplace.kanka.io/helpers/template-html#abilities); see [@foreach](#foreach-continue-endforeach) for an example |
 |**For characters only**:|||
 | $_character_title      | The character’s title     | "Queen of Blades" |
 | $_character_age        | The character’s age       | "25", as a string (not a number!) |
@@ -310,7 +310,10 @@ Lastly, you can use the @continue statement, which lets you tell a loop to not d
 ```
 
 ### @foreach, @continue, @endforeach
-@foreach was implemented with Kanka 1.37 and makes it easier to loop through discrete sets of attributes than with @for. Instead of relying on a single incrementing variable, @foreach iterates over arrays – in other words, it takes a collection of variables and does something _for each of them_, stopping when there are no more variables to process. Currently, you can use it with the meta variables `$_tags`, `$_character_traits` and `$_character_appearances` – or with `$attributes` to go over every attribute. Let’s try a simple example and say we want to display all of the character’s traits in our character sheet. We don’t know their names, nor even how many there are, so @foreach is exactly the tool for this job.
+@foreach was implemented with Kanka 1.37 and makes it easier to loop through discrete sets of attributes than with @for. Instead of relying on a single incrementing variable, @foreach iterates over arrays – in other words, it takes a collection of variables and does something _for each of them_, stopping when there are no more variables to process. Currently, you can use it with the meta variables `$_tags`, `$_abilities`, `$_character_traits` and `$_character_appearances` – or with `$attributes` to go over every attribute.
+
+#### Character traits
+Let’s try a simple example and say we want to display all of the character’s traits in our character sheet. We don’t know their names, nor even how many there are, so @foreach is exactly the tool for this job.
 
 Note that @foreach will not fail or throw errors if the array is empty (for example, if an entity has no tags). It will simply execute 0 times. However, since traits and appearances only exist on Character entities, it can be prudent to test those two with @isset first if you suspect your template could be used on other entity types, since it _will_ throw an error if the array is missing entirely.
 ```blade
@@ -323,14 +326,70 @@ Note that @foreach will not fail or throw errors if the array is empty (for exam
     @endforeach
 @endisset
 ```
-So the way this works, if you look at the parentheses, is that you first state which array you are working with, then define the variable names by which you want to refer to each pair of key: value. It’s good practice to pick names that make it clear what information you are working with, but I could have used anything instead of "trait" and "value".
+So the way this works, if you look at the parentheses, is that you first state which array you are working with, then define the variable names by which you want to refer to each pair of key-value. It’s good practice to pick names that make it clear what information you are working with, but I could have used anything instead of "trait" and "value".
 
 And just like with @for, we can use the @continue directive to skip undesirable items. Here, we want to omit traits that have no value but weren’t deleted from the entity. The rest of the code block is only executed if that condition is not met, listing all traits that do have a value.
+
+#### Abilities
+Since `$_abilities` contains both strings and arrays, and some may be null, iterating through it is a little trickier. The following example shows how to set up a convenient loop and display the most useful info.
+
+```blade
+@foreach($_abilities as $ability)
+	{{-- Set up a more convenient array name --}}
+	@if($ability = $_abilities[$loop->index]) @endif
+
+	{{-- Ability name --}}
+	<h4>{{ $ability["name"] }}</h4>
+
+	{{-- Link to Ability; use {!! !!} to parse HTML --}}
+	{!! $ability["link"] !!} 
+
+	{{-- Parent Ability --}}
+	@isset($ability["parent"]) has a parent Ability named <b>{{$ability["parent"]["name"]}}</b>. 
+	@else has no parent Ability. 
+	@endisset
+
+	{{-- Ability tags --}}
+	@if($ability["tags"]) It has the following tags: <i>
+		{{-- This array only has names, not key-value pairs, so we only need "as $tag" --}}
+		@foreach($ability["tags"] as $tag)
+			{{-- We’ll add a period at the end, or a comma in between tags --}}
+			@if($loop->last){{$tag}}.
+			@else{{$tag}}, 
+			@endif
+		@endforeach </i><br>
+	@else It has no tags.<br>
+	@endif
+
+	{{-- Ability charges --}}
+	Charges: 
+	{{-- Used charges can be null, but we want them to default to 0 if max charges are set, so we use "?: 0" --}}
+	@isset($ability["charges"]) {{$ability["used_charges"] ?: 0}}/{{$ability["charges"]}}.<br>
+	@else N/A.<br>
+	@endisset
+
+	{{-- Ability entry and image; use {!! !!} to parse HTML --}}
+	Description:<br>
+	{!! $ability["entry"] !!}<br>
+	{!! $ability["thumb"] !!}
+@endforeach
+```
 
 #### Bonus lap: the $loop variable
 Inside @foreach loops, Blade provides a handy [$loop variable](https://laravel.com/docs/9.x/blade#the-loop-variable) that gives you access to various information about the overall loop and the current iteration, such as how many items are in the array, whether this is the first or last iteration, or an odd- or even-numbered iteration, etc. This can be very useful for lists or table rows with alternating styles, or cases where you need different logic at the start or end of a section, and the Blade documentation linked above describes each available property.
 
-In the last example above, we used `{{ $loop -> iteration }}` to preface each character trait with an index number. The spaces surrounding the arrow are necessary when outputting a property because of Kanka’s checks on variable names (hyphens are not allowed in variable names), but not necessary in statements like `@if ($loop->first)`.
+In the first example above, we used `{{ $loop -> iteration }}` to preface each character trait with an index number. The spaces surrounding the arrow are necessary when outputting a property because of Kanka’s checks on variable names (hyphens are not allowed in variable names), but not necessary in statements like `@if ($loop->first)`.
+
+In the second example, we used `$ability = $abilities[$loop->index]` to make `$ability` a shorthand for "the current ability’s sub-properties". This is because the `$_abilities` array is structured as follows:
+* $_abilities
+   * 0
+       * name
+       * etc.
+   * 1
+       * name
+       * etc.
+
+If you only loop through the first level with `@foreach($_abilities as $ability)`, `$ability` will equal 0, 1, etc. What you want is `$ability[0]["name"]` and such, and the loop index matches that array index on every iteration. By reassigning it to `$ability` on each iteration, we’re simply making it more convenient for us to refer to those properties in the rest of our code.
 
 # Troubleshooting, tips and things of note
 ## Attributes
