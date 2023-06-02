@@ -41,7 +41,7 @@ As you can see, `charAge` isn’t displayed at all even if the entity defines it
 # Variables
 All right, so let’s start talking about the interesting stuff. First, you’ll need to know exactly how to handle variables to manipulate your attributes as needed. MATs use the [Blade](https://laravel.com/docs/7.x/blade) syntax, which is a limited and simplified layer on top of the PHP programming language. Using that syntax, Kanka provides you with one variable per attribute in your template, and they look like this: `$displayName`.
 
-* Note that you _cannot_ create additional variables in your code for behind-the-scenes operations. If you need a variable, you must create a corresponding attribute. _(This is not technically true at the time of writing, but what is intended, so I will stick to that assumption.)_
+* Note that you _cannot_ create additional variables in your code for behind-the-scenes operations. If you need a variable, you must create a corresponding attribute. This is where hidden attributes can come in handy. _(This is not technically true at the time of writing, but what is intended, so I will stick to that assumption.)_
 
 Those variables are used in three ways, or formats:
 1. **Displayed as plain text:** Use this syntax: `{{ $displayName }}` to display the attribute as plain text, meaning that any HTML in the value will not be interpreted as such. Example: `<em>Not italicized</em>` will show `<em>Not italicized</em>`.
@@ -49,7 +49,7 @@ Those variables are used in three ways, or formats:
 1. **Used in Blade statements:** When used inside comparisons, loops, etc., the variable does not need to be wrapped in anything. Example: `@if ($displayName == "Ziggy")...`.
 
 ## Meta Variables
-As stated in the [plugin helper page](https://marketplace.kanka.io/helpers/template-html), Kanka provides a few variables about the environment that your MAT can use to make certain decisions when the page is rendered:
+As stated in the [plugin helper page](https://marketplace.kanka.io/helpers/template-html), Kanka provides several variables about the environment that your MAT can use to make certain decisions when the page is rendered or show information beyond its attributes:
 
 | Variable           | Description  | Example value |
 |--------------------|--------------|---------------|
@@ -58,7 +58,7 @@ As stated in the [plugin helper page](https://marketplace.kanka.io/helpers/templ
 | $_entity_type | The _custom_ type given to the entity  | "Faction leader" – you could test it with `@if` or a `@switch` depending on how many options you support |
 | $_entity_entity_type | The all lowercase type of entity (_not_ the custom Type field)     | "character" or "journal" – you could test it with `@if` or a `@switch` depending on how many options you support |
 | $_tags             | An array of all tags on the entity, with slugs as keys and the full names as values     | `['auburncrown' => 'Auburn Crown', 'accentedtagname' => 'Accënted Täg Nàme']`, so if you know what tag name to expect, you can test it with `@isset($_tags['mytag'])` |
-| $_abilities     | An array of the entity’s attached Abilities and their data     | The array’s properties are described in the [plugin Helper page](https://marketplace.kanka.io/helpers/template-html#abilities); see [@foreach](#abilities) for an example |
+| $_abilities     | An array of the entity’s attached Abilities and their data     | The array’s properties are described in the [plugin helper page](https://marketplace.kanka.io/helpers/template-html#abilities); see [@foreach – Abilities](#abilities) for an example |
 |**For characters only**:|||
 | $_character_title      | The character’s title     | "Queen of Blades" |
 | $_character_age        | The character’s age       | "25", as a string (not a number!) |
@@ -81,21 +81,21 @@ Here are a few more general tips regarding Blade syntax:
 And now, let’s dive into the various statements available to us.
 
 ## Testing variables
-Since your MAT will be used by other people and they can edit their entities’ attributes anytime, one important thing you will need to do is ensure the validity of not only attribute values, but the attributes themselves. As developers say, _never trust user input_. What happens if the attribute has been deleted or changed to the wrong type? What if it’s present but empty, and you need its value to proceed? Since you’re not building an actual application that could delete or corrupt anyone’s data, you don’t have to be super diligent about this, but this section explains the problems you can expect and ways to mitigate them.
+Since your MAT will be used by other people and they can edit their entities’ attributes anytime, one important thing you will need to do is ensure the validity of not only attribute values, but the attributes themselves. As developers say, _never trust user input_. What happens if the attribute has been deleted or changed to the wrong type? What if it’s present but empty, and you need its value to proceed? What if it’s there but doesn’t match one of the values you were expecting? Since you’re not building an actual application that could delete or corrupt anyone’s data, you don’t have to be super diligent about this, but this section explains the problems you can expect and ways to mitigate them.
 
 Below, I will show three ways to test variables and the results they give in different scenarios. To represent these scenarios, we will use the following variables/attribute values:
 * `$Set` is a standard, numeric or multiline attribute with a value set.
 * `$Empty` is an attribute with no value set. The program knows it _exists_, but it does not currently have a value.
-* `$Missing` is an attribute that doesn’t exist at all on the entity. Perhaps it was deleted or renamed by a user, or there is a typo in your code, or you simply forgot to create it. [Meta variables](#meta-variables) based on optional fields, like tags or a character’s age, may also fall under this category.
+* `$Missing` is an attribute that doesn’t exist at all on the entity. Perhaps it was deleted or renamed by a user, or there is a typo in your code, or you simply forgot to create it. [Meta variables](#meta-variables) based on optional fields, like a character’s age, may also fall under this category.
 * `$Checkbox` is a checkbox attribute, which can be on or off.
-* `$SectionName` is a section attribute, and exists without a value.
-* `$Array` is a collection of variables, such as the Kanka-provided `$_tags`, `$_character_traits` and `$_character_appearances`. Those cannot be displayed directly with the `{{ $Array }}` syntax because they are only containers for other values, so you will often want to test them first, then use them in a [@foreach loop](#foreach-continue-endforeach). Note that only Character entities have traits and appearances. On other entity types, `$_character_traits` and `$_character_appearances` will behave like `$Missing`.
+* `$SectionName` is a section attribute, and exists without an associated value.
+* `$Array` is a collection of variables, such as the Kanka-provided `$_tags`, `$_abilities`, `$_character_traits` and `$_character_appearances`. Those cannot be displayed directly with the `{{ $Array }}` syntax because they are only containers for other values, so you will often want to test them first, then use them in a [@foreach loop](#foreach-continue-endforeach). Note that only Character entities have traits and appearances. On other entity types, `$_character_traits` and `$_character_appearances` will behave like `$Missing`.
 
-Feel free to recreate them in a test entity to reproduce or adapt the examples that follow and see for yourself.
+Feel free to recreate those attributes in a test entity to reproduce or adapt the examples that follow and see for yourself.
 
 Each method has three possible outcomes:
 * **true** (the condition is considered positive and executes the associated code);
-* **false** (the condition is considered negative and the associated code is ignored/skipped);
+* **false** (the condition is considered negative and the associated code is ignored, skipping to the @else clause if any);
 * **invalid** (the condition fails to execute and triggers an error).
 
 The following table summarizes the results detailed in the next paragraphs:
@@ -103,7 +103,7 @@ The following table summarizes the results detailed in the next paragraphs:
 |--------|-------|--------|-------------|----------------|-----------------|--------------|----------------|----------------------|
 | @isset | true  | true   | false       | true           | true            | true         | true           | true                 |
 | @empty | false | true   | true        | false          | true            | true         | true           | false                |
-| @if    | true  | false  | **invalid** | true           | false           | false        | false          | true                 |
+| @if    | true* | false  | **invalid** | true           | false           | false        | false          | true                 |
 
 ### @isset
 One of the most reliable tests, @isset will tell you if an attribute exists, and will not throw an error otherwise, but doesn’t care whether it has a value. It returns `true` for `$Set`, `$Empty` and `$SectionName`, and `false` for `$Missing`. It also returns `true` for `$Checkbox` regardless of whether it is ticked. So it’s a good choice if you only want to know whether the attribute _exists_ on the entity.
@@ -145,7 +145,7 @@ It’s also the safest approach when dealing with arrays like `$_character_trait
 	@if($Missing)
 		this is displayed if the attribute exists and has a value
 	@else
-		this is displayed if the variable exists but has no value
+		this is displayed if the attribute exists but has no value
 	@endif
 @endisset
 ```
@@ -153,7 +153,7 @@ The same can also happen if you are testing for character traits or appearances 
 ```blade
 @empty($_character_appearances['Eye Color'])
 	{{-- do nothing if the appearance is missing or empty --}}
-	@else
+@else
 	this is displayed if the appearance exists AND has a value (equivalent to Set)
 	{{-- now @if can safely be used --}}
 	@if($_character_appearances['Eye Color'] == "Green")
@@ -162,6 +162,8 @@ The same can also happen if you are testing for character traits or appearances 
 @endempty
 ```
 
+Another quirk can become apparent when using @if to test number attributes. Without going into too much detail, it doesn’t actually check the *existence* of a value, but rather whether an expression is "truthy" or "falsy". In an attribute, `0` is a perfectly reasonable value, but it’s considered falsy in Blade (think of it as 0 = off, 1+ = on). So if you ask `@if(0) A @else B @endif` (or the equivalent with a variable whose value is 0), you will get `B`. For this reason, @empty may be a better choice when dealing when numbers.
+
 ### Bonus round: default values using the ternary operator
 There is also another trick you can use when you want to revert to a default value when an attribute is empty. Say you have a `ChallengeLevel` attribute with only five possible values ranging from Trivial to Impossible, and you want Trivial to be the default when a user doesn’t specify. The following syntax basically means "Show the value of `$ChallengeLevel` if it’s set, or 'Trivial' if it’s not":
 ```blade
@@ -169,9 +171,9 @@ There is also another trick you can use when you want to revert to a default val
 ```
 In many cases, this is way faster than testing each attribute and running different code blocks based on their status. It’s especially convenient if you want to use attributes in calculations and want to avoid running into errors due to missing values, as it lets you define a safety net without a bunch of wordy conditions. For example, the following calculates a Perception score with a default of 0 for each possible bonus involved, all on a single line:
 ```blade
-@if ($Perception = ($WisMod ?: 0) + ($PerceptionProficiency ?: 0) + ($PerceptionItemBonus ?: 0))
-    Total Perception is: {{$Perception}}
-@endif
+@if ($Perception = ($WisMod ?: 0) + ($PerceptionProficiency ?: 0) + ($PerceptionItemBonus ?: 0)) @endif
+{{-- Display the result outside of @if, because a total of 0 would be falsy and not execute the content of the block --}}
+Total Perception is: {{$Perception}}
 ```
 Note however that it will still generate an error when attributes are missing altogether, so you may want to test them with @isset first.
 
@@ -181,16 +183,16 @@ Now that we know how to ensure that our attributes are set as expected, let’s 
 ### Comparison operators
 * `$var == "text"`: true if the value matches "text" exactly. Note that text strings require quotation marks (single or double).
 * `$var != "text"`: true if the value does not match "text" exactly.
-* `$var == 5`: true if the value is 5. Note that numbers do not use quotation marks.
+* `$var == 5`: true if the value is 5. Note that numbers do not use quotation marks. `"5"` is not equal to `5`.
 * `$var < 5`: true if the value is lower than 5.
 * `$var > 5`: true if the value is greater than 5.
 * `$var <= 5`: true if the value is 5 or less.
 * `$var >= 5`: true if the value is 5 or more.
-* `$var == false` or `!$var`: true if the value is empty but the attribute exists. This lets you test for a missing value, similarly to @empty, but will still throw an error if the attribute simply does not exist.
+* `$var == false` or `!$var`: true if the value is empty but the attribute exists. This lets you test for a missing value, similarly to @empty, but will still throw an error if the attribute simply does not exist. Note that as discussed above, `0` in a number attribute is falsy, so `@if(!$var) Not set @endif` will return `Not set` when the attribute `var` is in fact explicitly set to 0.
 
 What’s more, you can combine comparisons with `AND` and `OR` (or respectively `&&` and `||` if you prefer), as well as group them with parentheses:
 * `@if ($a > $b AND $b > $c)`, or `@if ($a > $b && $b > $c)`, will only be true if both conditions are met;
-* `@if ($a > $b OR $b > $c)`, or `@if ($a > $b || $b > $c)`, will be true if **either** condition is met, or both;
+* `@if ($a > $b OR $b > $c)`, or `@if ($a > $b || $b > $c)`, will be true if **either** condition is met, _or both_;
 * `@if (($a > $b OR $b > $c) && ($d > $c || $c > $e))`, will be true if **either** condition is met in **both** groups of comparisons delimited by parentheses.
 
 All of those options give you vast possibilities to style things based on their value, hide or show entire sections depending on whether certain attributes are present, etc.
@@ -266,12 +268,12 @@ And you can handle an arbitrary number of possible values with @elseif:
 Thus, a typical @for loop looks like this:
 ```blade
 @for($i = 0; $i < 10; $i++)
-    The current value is {{ $i }}
+    The current value is {{ $i }}.<br>
 @endfor
 ```
-Here, an "iterator" (`$i`) is created to keep track of how many times the loop has executed, starting at zero times. `$i < 10` means it runs until `$i` reaches a value of 9, inclusively. And `$i++` increments the value of our tracker by 1 after each iteration. Therefore, the text will be displayed 10 times with an increasing number from 0 to 9. The last iteration will see that `$i` is not lower than 10 and end the loop.
+Here, an "iterator" (`$i`) is created to keep track of how many times the loop has executed, starting at zero times. `$i < 10` means it runs until `$i` reaches a value of 9, inclusively (when `$i` is *not under 10*, the loop stops). And `$i++` increments the value of our tracker by 1 after each iteration. Therefore, the text will be displayed 10 times with an increasing number from 0 to 9. The last iteration will see that `$i` is not lower than 10 and end the loop.
 
-For MATs, @for has very limited uses since we don’t have access to things like sets, collections or arrays to run through and process in a streamlined way – we only have simple predefined variables that contain text or numbers. But for the sake of giving an example, suppose you had an attribute named `RowsToShow` and you wanted to use that to determine how many empty lines to provide for note-taking (suppose you were going to print your template), you could then do:
+For MATs, @for has very limited uses since we don’t have access to advanced functions to manipulate arrays of variables and determine when to stop processing. But for the sake of giving an example, suppose you had an attribute named `RowsToShow` and you wanted to use that to determine how many empty lines to provide for note-taking in a template meant for printing, you could then do:
 ```blade
 @for($i = 0; $i < $RowsToShow; $i++)
     ___________________________________<br />
@@ -302,7 +304,8 @@ Lastly, you can use the @continue statement, which lets you tell a loop to not d
 <h3>Paths you didn’t take:</h3>
 @for($i = 1; $i <= 5; $i++)
 	@if ($Path == $i)
-		{{-- When $Path matches our current iteration, everything from this line down is skipped but the loop continues to iterate --}}
+		{{-- When $Path matches our current iteration, --}}
+		{{-- everything after @continue is ignored and the loop proceeds to the next iteration --}}
 		@continue
 	@endif
 	<a href...>Click here to see what you are missing out on in Path {{$i}}</a><br />
@@ -310,12 +313,12 @@ Lastly, you can use the @continue statement, which lets you tell a loop to not d
 ```
 
 ### @foreach, @continue, @endforeach
-@foreach was implemented with Kanka 1.37 and makes it easier to loop through discrete sets of attributes than with @for. Instead of relying on a single incrementing variable, @foreach iterates over arrays – in other words, it takes a collection of variables and does something _for each of them_, stopping when there are no more variables to process. Currently, you can use it with the meta variables `$_tags`, `$_abilities`, `$_character_traits` and `$_character_appearances` – or with `$attributes` to go over every attribute.
+@foreach was implemented with Kanka 1.37 and makes it easier to loop through discrete sets of attributes than with @for. Instead of relying on a single incrementing variable, @foreach iterates over arrays – in other words, it takes a collection of variables and does something _for each of them_, stopping when there are no more variables to process. Currently, you can use it with the meta variables `$_tags`, `$_abilities` (or its child array `$_abilities['tags']`), `$_character_traits` and `$_character_appearances` – or with `$attributes` to go over every attribute.
 
 #### Character traits
 Let’s try a simple example and say we want to display all of the character’s traits in our character sheet. We don’t know their names, nor even how many there are, so @foreach is exactly the tool for this job.
 
-Note that @foreach will not fail or throw errors if the array is empty (for example, if an entity has no tags). It will simply execute 0 times. However, since traits and appearances only exist on Character entities, it can be prudent to test those two with @isset first if you suspect your template could be used on other entity types, since it _will_ throw an error if the array is missing entirely.
+Note that @foreach will not fail or throw errors if the array is empty (for example, if a character has no traits). It will simply execute 0 times. However, since traits and appearances only exist on Character entities, it can be prudent to test those two with @isset first if you suspect your template could be used on other entity types, since it _will_ throw an error if the array is missing entirely.
 ```blade
 @isset ($_character_traits)
     @foreach ($_character_traits as $trait => $value)
@@ -328,10 +331,10 @@ Note that @foreach will not fail or throw errors if the array is empty (for exam
 ```
 So the way this works, if you look at the parentheses, is that you first state which array you are working with, then define the variable names by which you want to refer to each pair of key-value. It’s good practice to pick names that make it clear what information you are working with, but I could have used anything instead of "trait" and "value".
 
-And just like with @for, we can use the @continue directive to skip undesirable items. Here, we want to omit traits that have no value but weren’t deleted from the entity. The rest of the code block is only executed if that condition is not met, listing all traits that do have a value.
+And just like with @for, we can use the @continue directive to skip undesirable items. Here, we want to omit traits that have no value but weren’t deleted from the entity. The rest of the code block is only executed if that condition is not met, listing all traits that *do* have a value.
 
 #### Abilities
-Since `$_abilities` contains both strings and arrays, and some may be null, iterating through it is a little trickier. The following example shows how to set up a convenient loop and display the most useful info.
+Since `$_abilities` contains both strings and arrays, and some may be null, iterating through it is a little trickier. The following example shows how to set up a convenient loop and display the most useful info, so you can just copy the parts you need.
 
 ```blade
 @foreach($_abilities as $ability)
@@ -364,7 +367,7 @@ Since `$_abilities` contains both strings and arrays, and some may be null, iter
 	{{-- Ability charges --}}
 	Charges: 
 	{{-- Used charges can be null, but we want them to default to 0 if max charges are set, so we use "?: 0" --}}
-	@isset($ability["charges"]) {{ $ability["used_charges"] ?: 0 }}/{{ $ability["charges"] }}.<br>
+	@isset($ability["charges"]) {{ $ability["used_charges"] ?: 0 }} used out of {{ $ability["charges"] }}.<br>
 	@else N/A.<br>
 	@endisset
 
@@ -393,9 +396,8 @@ If you only loop through the first level with `@foreach($_abilities as $ability)
 
 # Troubleshooting, tips and things of note
 ## Attributes
-* Pay attention to the naming limitations listed on the [MAT helper page](https://marketplace.kanka.io/helpers/template-html) to avoid errors, especially when it comes to special characters, spaces and capital letters. That page also explains how to deal with numeric attributes with limited ranges of values and the live editing feature, which are themselves explained in the [attribute documentation](https://docs.kanka.io/en/latest/features/attributes.html), so I won’t go over those in this guide.
-* One thing the helper page actually gets partly wrong is spaces in attribute names. You _can_ use them just fine in the attributes themselves, as long as you omit them in Blade code. So for example, you would refer to `{Attribute one}` as `$Attributeone`. So you can have more human-readable attribute names in your templates!
-* You should avoid using "name" as an attribute name, since it is currently bugged and will show the name of the last attribute in the entity (typically `_layout`, which is automatically added by the MAT) rather than the value of your "name" attribute.
+* Pay attention to the naming limitations listed on the [MAT helper page](https://marketplace.kanka.io/helpers/template-html) to avoid errors, especially when it comes to special characters, spaces and capital letters. That page also explains how to deal with numeric attributes with limited ranges of accepted values and the live editing feature, which are themselves explained in the [attribute documentation](https://docs.kanka.io/en/latest/features/attributes.html), so I won’t go over those in this guide.
+* One thing the helper page actually gets partly wrong is spaces in attribute names. You _can_ use them just fine in the attributes themselves, as long as you omit them in Blade code. So for example, you would refer to `Attribute one` as `$Attributeone`. So you can have more human-readable attribute names in your templates!
 
 ## CSS
 * I recommend wrapping your template in a container with a unique ID or class and prefacing every CSS declaration with that ID/class to avoid conflicts with other Marketplace themes or campaign CSS. For example, use `#my-awesome-template table {}` rather than just `table {}`. Even though you don’t have to worry about affecting tables outside the Attributes page because your MAT’s stylesheet is not loaded elsewhere, those other stylesheets could mess with _your_ design.
@@ -409,7 +411,7 @@ If you only loop through the first level with `@foreach($_abilities as $ability)
 
 > **_Why does my attribute’s value show HTML tags instead of rendering them?_**
 
-If you display a Multiline attribute, remember to use this syntax: `{!! $attribute !!}` to render HTML formatting. With the regular brackets-only syntax, even line breaks in the text field will be turned into plain text HTML tags.
+If you display a Multiline attribute, remember to use this syntax: `{!! $attribute !!}` to render HTML formatting. With the regular brackets-only syntax, even line breaks in the text field will be turned into plain-text HTML tags.
 
 > **_Why does my list keep getting messed up in @for or @foreach blocks?_**
 
