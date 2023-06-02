@@ -389,7 +389,7 @@ In the second example, we used `$loop->last` to determine whether to add a comma
        * name
        * etc.
 
-If you only loop through the first level with `@foreach($_abilities as $ability)`, `$ability` will equal 0, 1, etc. What you want is `$ability[0]["name"]` and such, and the loop index matches that array index on every iteration. By reassigning it to `$ability` on each iteration, we’re simply making it more convenient for us to refer to those properties in the rest of our code.
+If you only loop through the first level with `@foreach($_abilities as $ability)`, `$ability` will equal 0, 1, etc. What you want is `$ability[0]["name"]` and such, and the loop index matches that array index on every iteration. By reassigning it to `$ability` on each iteration, we’re simply making it more convenient for us to refer to those properties as just `$ability["name"]` in the rest of our code.
 
 # Troubleshooting, tips and things of note
 ## Attributes
