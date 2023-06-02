@@ -345,7 +345,7 @@ Since `$_abilities` contains both strings and arrays, and some may be null, iter
 	{!! $ability["link"] !!} 
 
 	{{-- Parent Ability --}}
-	@isset($ability["parent"]) has a parent Ability named <b>{{$ability["parent"]["name"]}}</b>. 
+	@isset($ability["parent"]) has a parent Ability named <b>{{ $ability["parent"]["name"] }}</b>. 
 	@else has no parent Ability. 
 	@endisset
 
@@ -354,8 +354,8 @@ Since `$_abilities` contains both strings and arrays, and some may be null, iter
 		{{-- This array only has names, not key-value pairs, so we only need "as $tag" --}}
 		@foreach($ability["tags"] as $tag)
 			{{-- We’ll add a period at the end, or a comma in between tags --}}
-			@if($loop->last){{$tag}}.
-			@else{{$tag}}, 
+			@if($loop->last){{ $tag }}.
+			@else{{ $tag }}, 
 			@endif
 		@endforeach </i><br>
 	@else It has no tags.<br>
@@ -364,7 +364,7 @@ Since `$_abilities` contains both strings and arrays, and some may be null, iter
 	{{-- Ability charges --}}
 	Charges: 
 	{{-- Used charges can be null, but we want them to default to 0 if max charges are set, so we use "?: 0" --}}
-	@isset($ability["charges"]) {{$ability["used_charges"] ?: 0}}/{{$ability["charges"]}}.<br>
+	@isset($ability["charges"]) {{ $ability["used_charges"] ?: 0 }}/{{ $ability["charges"] }}.<br>
 	@else N/A.<br>
 	@endisset
 
