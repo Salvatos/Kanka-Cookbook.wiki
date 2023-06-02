@@ -380,7 +380,7 @@ Inside @foreach loops, Blade provides a handy [$loop variable](https://laravel.c
 
 In the first example above, we used `{{ $loop -> iteration }}` to preface each character trait with an index number. The spaces surrounding the arrow are necessary when outputting a property because of Kanka’s checks on variable names (hyphens are not allowed in variable names), but not necessary in statements like `@if ($loop->first)`.
 
-In the second example, we used `$ability = $abilities[$loop->index]` to make `$ability` a shorthand for "the current ability’s sub-properties". This is because the `$_abilities` array is structured as follows:
+In the second example, we used `$loop->last` to determine whether to add a comma or a period after each tag. We also used `$ability = $abilities[$loop->index]` to make `$ability` a shorthand for "the current ability’s sub-properties". This is because the `$_abilities` array is structured as follows:
 * $_abilities
    * 0
        * name
