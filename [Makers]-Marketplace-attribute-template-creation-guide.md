@@ -58,7 +58,7 @@ As stated in the [plugin helper page](https://marketplace.kanka.io/helpers/templ
 | $_entity_type | The _custom_ type given to the entity  | "Faction leader" – you could test it with `@if` or a `@switch` depending on how many options you support |
 | $_entity_entity_type | The all lowercase type of entity (_not_ the custom Type field)     | "character" or "journal" – you could test it with `@if` or a `@switch` depending on how many options you support |
 | $_tags             | An array of all tags on the entity, with slugs as keys and the full names as values     | `['auburncrown' => 'Auburn Crown', 'accentedtagname' => 'Accënted Täg Nàme']`, so if you know what tag name to expect, you can test it with `@isset($_tags['mytag'])` |
-| $_abilities     | An array of the entity’s attached Abilities and their data     | The array’s properties are described in the plugin [Helper page](https://marketplace.kanka.io/helpers/template-html#abilities); see [@foreach](#foreach-continue-endforeach) for an example |
+| $_abilities     | An array of the entity’s attached Abilities and their data     | The array’s properties are described in the [plugin Helper page](https://marketplace.kanka.io/helpers/template-html#abilities); see [@foreach](#abilities) for an example |
 |**For characters only**:|||
 | $_character_title      | The character’s title     | "Queen of Blades" |
 | $_character_age        | The character’s age       | "25", as a string (not a number!) |
