@@ -411,10 +411,6 @@ If you only loop through the first level with `@foreach($_abilities as $ability)
 
 If you display a Multiline attribute, remember to use this syntax: `{!! $attribute !!}` to render HTML formatting. With the regular brackets-only syntax, even line breaks in the text field will be turned into plain text HTML tags.
 
-> **_Why do I keep getting_** `Syntax error, unexpected token "!", expecting variable or "{" or "$"` **_when trying to show a Multiline attribute?_**
-
-When you combine both types of output on the same line, e.g. `{!! $attribute1 !!} and {{ $attribute2 }}`, Blade rejects it for some obscure reason. You can either separate the code into different lines, or concatenate the variables into a single output like `{!! $attribute1 . " and " . $attribute2 !!}` if you prefer to keep your code tidy. _This will be fixed in v1.42._
-
 > **_Why does my list keep getting messed up in @for or @foreach blocks?_**
 
 This one is caused by the HTML filter, which doesn’t really understand the interaction between HTML and Blade code. If you try to open a list (UL or OL), then make a loop inside it to display each element as a list item (LI), then close the list after the loop, the HTML filter thinks some tags are where they don’t belong and tries to fix them but just makes a mess.
