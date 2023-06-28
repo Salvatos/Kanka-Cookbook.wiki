@@ -69,6 +69,11 @@ Adds another link to search bar suggestions as you type. Said link will take you
 
 [View script and screenshots](https://greasyfork.org/en/scripts/437274-kanka-content-search-shortcut)
 
+## Subpage Elements Counter
+Shows the count of attributes, relations, assets, etc. on each entity's corresponding submenu item.
+
+[View script and screenshot](https://greasyfork.org/en/scripts/469675-kanka-subpage-elements-counter)
+
 ## Summernote Code View to the Top
 A simple script that sets the cursor position to the start of the input field rather than the end when switching to Code View in the Summernote editor, which is more consistent with what happens when you switch back to the visual editor.
 
