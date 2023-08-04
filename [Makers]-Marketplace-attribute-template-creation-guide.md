@@ -398,6 +398,7 @@ If you only loop through the first level with `@foreach($_abilities as $ability)
 ## Attributes
 * Pay attention to the naming limitations listed on the [MAT helper page](https://marketplace.kanka.io/helpers/template-html) to avoid errors, especially when it comes to special characters, spaces and capital letters. That page also explains how to deal with numeric attributes with limited ranges of accepted values and the live editing feature, which are themselves explained in the [attribute documentation](https://docs.kanka.io/en/latest/features/attributes.html), so I won’t go over those in this guide.
 * One thing the helper page actually gets partly wrong is spaces in attribute names. You _can_ use them just fine in the attributes themselves, as long as you omit them in Blade code. So for example, you would refer to `Attribute one` as `$Attributeone`. So you can have more human-readable attribute names in your templates!
+* Similarly, hyphens in attribute names won’t cause issues if you only use them as part of live attributes, e.g. `@liveAttribute('Attribute-One')`. However, `$Attribute-One` is indeed an invalid variable name in PHP.
 
 ## CSS
 * I recommend wrapping your template in a container with a unique ID or class and prefacing every CSS declaration with that ID/class to avoid conflicts with other Marketplace themes or campaign CSS. For example, use `#my-awesome-template table {}` rather than just `table {}`. Even though you don’t have to worry about affecting tables outside the Attributes page because your MAT’s stylesheet is not loaded elsewhere, those other stylesheets could mess with _your_ design.
@@ -426,6 +427,10 @@ Starting with v1.42, Kanka provides a few variables out of the box so we can cir
 @endforeach
 {!!$closeOL!!}
 ```
+
+> **_Why do my live attributes show their code like `@liveAttribute("Origin")` instead of rendering their value?_**
+
+Only single quotes `'` are accepted with the `@liveAttribute()` method.
 
 ## See also
 * My [guide to localizing character sheets](https://github.com/Salvatos/Kanka-Cookbook/wiki/Localizing-character-sheets) using either the official `@i18n()` method or my custom approach.
