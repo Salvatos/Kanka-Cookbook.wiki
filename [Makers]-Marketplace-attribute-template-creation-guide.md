@@ -341,8 +341,8 @@ Since `$_abilities` contains both strings and arrays, and some may be null, iter
 	{{-- Set up a more convenient array name --}}
 	@if($ability = $_abilities[$loop->index]) @endif
 
-	{{-- Ability name --}}
-	<h4>{{ $ability["name"] }}</h4>
+	{{-- Ability name (and type) --}}
+	<h4>{{ $ability["name"] }} @isset($ability["type"]) ({{ $ability["type"] }}) @endisset</h4>
 
 	{{-- Link to Ability; use {!! !!} to parse HTML --}}
 	{!! $ability["link"] !!} 
