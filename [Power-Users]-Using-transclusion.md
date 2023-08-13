@@ -5,13 +5,16 @@ This article describes the different ways you can leverage transclusion ([Wikipe
 This is not a feature that is central to Kanka’s design, but I have been pushing to make it more accessible in the few cases where it is usable, and this guide should help you leverage its benefits as well =)
 
 # Where is transclusion available on Kanka?
-There are only a few parts of Kanka that are made with transclusion in mind from the start:
-* Dashboard widgets, which take (partial) content from multiple entities and show them on a common dashboard. This can include the entry, image (and banner if boosted) and pinned attributes or relationships.
+There are only a few parts of Kanka that are specifically designed with transclusion in mind:
+* Dashboard widgets, which take (partial) content from multiple entities and shows it together on a common dashboard. This can include the entry, image (and banner if Premium) and pinned attributes or relationships. As of 1.43, entity preview widgets can also be set to show the attributes (or character sheet) of an entity rather than its entry.
 * Map markers and Timeline elements, which can show an entity’s entry as well as their own description.
 * Abilities, which can be attached to other entities and will not only show their content there, but optionally take the "host" entity’s attributes into account.
-* Entity mentions (e.g. `[entity:123]`) and attribute mentions (e.g. `{attribute:123}`). While, in their most basic form, the former simply creates a link to the entity and the latter just shows the value of the attribute, there is a lot more there than meets the eye, and a sizeable portion of this guide will focus on those more hidden capabilities.
+* Posts can be set to display the content of their entity’s subpages, such as Attributes or Connections.
+* Entity mentions (e.g. `[entity:123]`) and attribute mentions (e.g. `{attribute:123}`). While, in their most basic form, the former simply creates a link to an entity and the latter just shows the value of an attribute, there is a lot more there than meets the eye, and a sizeable portion of this guide will focus on those more hidden capabilities.
 
 The first few don’t need much additional explaining – you simply specify what entity you want to refer to in a dashboard, timeline or map marker and it shows up there. One thing to keep in mind with entity previews on dashboards is that the ability to include pinned attributes opens the door to showing more content than just the entry, since you will see later on that attributes can store quite a bit of information. Moreover, my [Context-Aware Classes](https://marketplace.kanka.io/plugins/31910211-f33b-47b4-8db2-47dfa8dc959e) theme can help you control what parts of an entry you want to actually show depending on whether someone is looking at it from the entity’s page, from a dashboard, etc. and might inspire you to centralize information while showing it differently in various contexts.
+
+The addition in 2023 of subpages in posts and attributes/character sheets in dashboard widgets also opened up a ton of possibilities to centralize content and fully make use of each module’s features while keeping everything quickly accessible from an entity’s overview. You can find a few examples of that in my other guide [Adapting layout to context](https://github.com/Salvatos/Kanka-Cookbook/wiki/%5BCSS%5D-Adapting-layout-to-context).
 
 # The unique power of abilities
 Abilities deserve a bit more attention due to their ability _(I know)_ to refer to their host entity’s attributes by name. For instance, if your Ability says "My eyes are {eye color}", the output will differ on every entity it’s attached to based on _**that entity**_’s "eye color" attribute. It’s the only entity type that is designed to be subordinate to other entities in this way, and none of the other forms of transclusion we will discuss here share that advantage (normally, you need the attribute’s unique ID to cross-reference it, e.g. `{attribute:6876453}`, which is a little tedious to set up).
@@ -19,17 +22,16 @@ Abilities deserve a bit more attention due to their ability _(I know)_ to refer 
 By design, their purpose is to make a common piece of information available in several other places. Typically they are used on characters for things like spells, powers or feats, but they can actually be attached to other entity types as well. You could use them as a rules reminder on relevant Items or Quests, as a shared notepad for a party’s players on their respective characters, as a reminder of important cultural aspects of all Locations in a certain area... And just like with Context-Aware Classes, you can use the tags on each entity and on the Abilities themselves to determine whether to show or hide certain parts of the Ability using custom CSS instead of making a different Ability for each case:
 
 ```css
-body.kanka-tag-transylvania .ability[data-tags~="transylvanian-abilities"] {
+body.kanka-tag-transylvania .ability[data-tags~="kanka-tag-transylvanianabilities"] {
     /* Rules for Transylvanian abilities on Transylvanian entities */
 }
-body:not(.kanka-tag-transylvania) .ability[data-tags~="transylvanian-abilities"] {
+body:not(.kanka-tag-transylvania) .ability[data-tags~="kanka-tag-transylvanianabilities"] {
     /* Rules for Transylvanian abilities on non-Transylvanian entities */
 }
+body.entity-story .ability[data-tags~="kanka-tag-transylvanianabilities"] {
+    /* Rules for Transylvanian abilities in a post on the Overview page */
+}
 ```
-
-The only downside is that they can’t be shown in the main page of an entity, so you kind of have to call them out specifically in either the entry or a pinned link for them to really catch attention. And since pinning links to subpages isn’t really supported, you may prefer to just make a pinned relation linking to the Ability (or another entity type) instead of actually attaching it to the entity, if you don’t need the Ability to reference various entities’ attributes.
-
-![Using pinned relations to link to other relevant entities](https://user-images.githubusercontent.com/1753500/206794707-54106312-b9c2-450d-9f3b-dc3f526c756a.png)
 
 # The main course: transcluding with mentions
 Now this is where the real fun begins for me. Let’s start simple: if you look at the [documentation for attributes](https://docs.kanka.io/en/latest/features/attributes.html), you’ll see that an attribute’s value can contain a reference to another attribute. For example, you could have an attribute called "Attack bonus" whose value is `{proficiency bonus} + {strength modifier}`, calculating from the value of two other attributes. In the same entity’s entry and posts, you can also have any attribute’s value as part of your content using a mention like `{attribute:123}`. You can get that code by typing the attribute’s name in the entity’s editor – for example, typing `{attac` will prompt a suggestion to insert the unique code for your "Attack bonus" attribute. Another way to get the mention code is to go to the Attributes subpage of an entity and click an attribute’s name, which will copy the mention to your clipboard.
