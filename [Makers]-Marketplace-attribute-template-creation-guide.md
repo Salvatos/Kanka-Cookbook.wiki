@@ -433,6 +433,7 @@ Starting with v1.42, Kanka provides a few variables out of the box so we can cir
 Only single quotes `'` are accepted with the `@liveAttribute()` method.
 
 ## See also
+* [This guide](https://github.com/Salvatos/Kanka-Cookbook/wiki/%5BCSS%5D-Adapting-layout-to-context) about using different layouts based on a container’s width, useful to account for cases where your sheet is displayed in a dashboard widget or to set breakpoints for your various layouts using more specific measurements than total window size.
 * My [guide to localizing character sheets](https://github.com/Salvatos/Kanka-Cookbook/wiki/Localizing-character-sheets) using either the official `@i18n()` method or my custom approach.
 
 # Conclusion
