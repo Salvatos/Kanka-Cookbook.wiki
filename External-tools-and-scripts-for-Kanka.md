@@ -1,6 +1,7 @@
 # External tools
 
 * [Kanka Attribute Templates Designer](https://bitbucket.org/MaxJohnson/kanka-attribute-templates/src/main/) by MaxJohnson: _A rough and messy local workspace to approximate Kanka's layout and css capabilities for attribute template development._ Uses JavaScript to replace some of the Blade logic with placeholder text to assist in developing and testing your template’s layout locally.
+* [Kanka Ruler Calculation](https://brandonechols04.github.io/kanka-ruler-calculation/) by BrandonEchols & The Quacken: Figure out what value to input for the map measurement setting based on your image's dimensions and desired metric.
 * [Tag the Untagged](https://tag-the-untagged.netlify.app/) by Kelaos: An API-based utility that adds a specified tag to all of your untagged entities so you can track them down more easily.
 * [Kanka-Wordcount](https://github.com/Nekuskus/Kanka-Wordcount) by Kuskus: A Typescript utility that computes the word count of your campaigns, supporting various options and filters. Installed and run locally via NPM.
 
